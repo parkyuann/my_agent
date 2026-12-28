@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검증 결과 · 로드맵 · 1분</title>
+<style>
+  :root {
+    --ink: #17212b;
+    --muted: #5b6875;
+    --line: #d8dee5;
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --accent: #1b4f9c;
+    --accent-soft: #e8eef7;
+    --gray-soft: #e9ecf0;
+    --green: #1b6b4b;
+    --green-soft: #e6f2ea;
+    --amber: #9a6410;
+    --amber-soft: #fdf1e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 12% -8%, #dce6f3 0%, rgba(220, 230, 243, 0) 60%),
+      radial-gradient(760px 380px at 96% 4%, #f6e4dc 0%, rgba(246, 228, 220, 0) 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 34px 28px 40px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline;
+    justify-content: space-between; margin: 0 0 24px;
+    font-size: 13px; color: var(--muted);
+  }
+  .topbar strong { color: var(--ink); }
+  .hero {
+    background: linear-gradient(140deg, #16294a 0%, #1b4f9c 100%);
+    color: #fff; border-radius: 24px; padding: 34px 38px 36px;
+    box-shadow: 0 18px 44px rgba(18, 35, 61, .22);
+  }
+  .eyebrow {
+    margin: 0 0 10px; font-size: 12px; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: #ffcfb8;
+  }
+  h1 {
+    margin: 0 0 10px; font-size: clamp(30px, 4.2vw, 44px);
+    line-height: 1.25; letter-spacing: -.025em;
+  }
+  .hero p { margin: 0; max-width: 880px; color: #dde6f1; font-size: 16.5px; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 22px 0 0;
+  }
+  .metric {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px;
+  }
+  .metric span {
+    display: block; margin-bottom: 6px; color: var(--muted);
+    font-size: 12px; font-weight: 700;
+  }
+  .metric strong {
+    display: block; font-size: 24px; line-height: 1.25; letter-spacing: -.02em;
+  }
+  .metric small { color: var(--muted); font-size: 12.5px; }
+  .section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px; margin-top: 18px; box-shadow: 0 10px 28px rgba(23, 33, 43, .05);
+  }
+  .section h2 {
+    margin: 0 0 12px; font-size: 20px; line-height: 1.4;
+  }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid var(--line); padding: 10px 12px;
+    text-align: left; vertical-align: top;
+  }
+  thead th { background: var(--gray-soft); font-weight: 700; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  th[scope="row"] { background: #fbfcfd; font-weight: 700; }
+  .ok {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green);
+    font-size: 12px; font-weight: 800;
+  }
+  .warn {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: var(--amber-soft); color: var(--amber);
+    font-size: 12px; font-weight: 800;
+  }
+  .todo-list {
+    margin: 0; padding-left: 1.2em; color: #3b4855;
+  }
+  .todo-list li { margin: 5px 0; }
+  .roadmap {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-top: 18px;
+  }
+  .roadmap div {
+    padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px;
+    background: var(--soft);
+  }
+  .roadmap strong {
+    display: block; margin-bottom: 4px; color: var(--accent); font-size: 13px;
+  }
+  .roadmap span { font-size: 14px; font-weight: 700; }
+  .closing {
+    margin-top: 22px; padding: 18px 22px; border-radius: 16px;
+    background: var(--accent-soft); border: 1px solid #c9d8e8;
+  }
+  .closing strong { color: #173a6b; }
+  .footer {
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 13px;
+  }
+  @media (max-width: 850px) {
+    .wrap { padding: 22px 18px 32px; }
+    .hero { padding: 28px 24px 30px; }
+    .metrics, .roadmap { grid-template-columns: 1fr 1fr; }
+    .section { padding: 18px; }
+  }
+  @media (max-width: 560px) {
+    .metrics, .roadmap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><strong>검증 결과 · 로드맵</strong> · 1분</span>
+    <span>Threads AI 정보 수집과 정리</span>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">Verification · Roadmap · 1 minute</p>
+    <h1>지표는 확인했고, 남은 일은 배포·검증</h1>
+    <p>로컬 질문·답변 흐름과 수집 데이터를 확인했고, Vercel 재배포와 자동 수집 재개가 남아 있어요.</p>
+  </header>
+
+  <div class="metrics">
+    <div class="metric"><span>처리 시간</span><strong>00:03</strong><small>시연 · 목표 5분 이내</small></div>
+    <div class="metric"><span>체크리스트</span><strong>3/3</strong><small>날짜·요약·근거 확인</small></div>
+    <div class="metric"><span>근거 링크</span><strong>3건</strong><small>실제 수집 게시물</small></div>
+    <div class="metric"><span>Vercel</span><strong style="font-size:18px">API 동작</strong><small>정적/환경 변수 확인 필요</small></div>
+  </div>
+
+  <section class="section">
+    <h2>확인한 것</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">항목</th><th scope="col">결과</th><th scope="col">비고</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">질문·답변</th><td><span class="ok">로컬 확인</span></td><td>ask.html 예시 질문에서 해석·답변·근거 2건이 표시됐어요.</td></tr>
+        <tr><th scope="row">데이터</th><td><span class="ok">3건</span></td><td>data/posts.json의 실제 수집 3건과 게시물 링크를 사용해요.</td></tr>
+        <tr><th scope="row">API</th><td><span class="ok">로컬 성공</span></td><td>Solar Mini 4.5 호출과 근거 매칭이 동작해요.</td></tr>
+        <tr><th scope="row">Vercel</th><td><span class="warn">재배포 필요</span></td><td>/api/ask는 응답하지만 정적 페이지는 404이고, API 키도 없어 실제 요약은 실패해요.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>남은 일</h2>
+    <ul class="todo-list">
+      <li>Vercel의 Root Directory와 <code>UPSTAGE_API_KEY</code>를 확인한 뒤 최신 커밋으로 재배포해요.</li>
+      <li>재배포 후 <code>/</code>, <code>/ask.html</code>, 실제 질문 응답까지 다시 검증해요.</li>
+      <li>실제 수집 처리 시간을 재고 점수를 매겨요. 자동 수집은 후순위예요.</li>
+    </ul>
+  </section>
+
+  <div class="roadmap" aria-label="로드맵">
+    <div><strong>Day 4 · 완료</strong><span>질문·답변 화면과 API 흐름</span></div>
+    <div><strong>Day 5 · 진행 중</strong><span>Vercel 배포/검증</span></div>
+    <div><strong>Day 6 · 진행 중</strong><span>발표 자료·데모 준비</span></div>
+  </div>
+
+  <div class="closing">
+    <strong>다음 단계:</strong> Vercel 재배포/검증 후 자동 수집을 재개하고, 남은 지표를 확인해 발표를 마무리해요.
+  </div>
+
+  <div class="footer">
+    검증 1분 · 로드맵으로 마무리 · 자동 수집은 후순위예요.
+  </div>
+</div>
+</body>
+</html>
