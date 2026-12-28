@@ -347,7 +347,7 @@
     <canvas id="sparkles" aria-hidden="true"></canvas>
     <p class="eyebrow">문서 담당 · 이번 주 현황</p>
     <h1>Threads AI 정보 수집과 정리</h1>
-    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
+    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 질문·답변 화면은 ChatGPT 스타일로 구현했고, Vercel 배포/검색을 확인 중이에요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
     <p class="header-actions">
       <a class="header-button" href="summary.html">오늘·어제 요약 요청 →</a>
       <a class="header-button header-button-ghost" href="ask.html">질문에 답 듣기 →</a>
@@ -363,6 +363,7 @@
         <button role="tab" class="tab" type="button" id="tab-3" aria-controls="item-3" aria-selected="false"><span class="tab-num">3</span>로드맵</button>
         <button role="tab" class="tab" type="button" id="tab-4" aria-controls="item-4" aria-selected="false"><span class="tab-num">4</span>막힌 것과 도움이 필요한 것</button>
         <button role="tab" class="tab" type="button" id="tab-5" aria-controls="item-5" aria-selected="false"><span class="tab-num">5</span>결과물 링크</button>
+        <button role="tab" class="tab" type="button" id="tab-6" aria-controls="item-6" aria-selected="false"><span class="tab-num">6</span>개발 현황</button>
       </nav>
       <div class="panels">
 
@@ -438,24 +439,24 @@
           <tr>
             <th scope="row" class="label">Day 4</th>
             <td>날짜별 질문·요약 화면 구현</td>
-            <td>summary.html에 날짜별 요약 요청 화면을 만들고 Solar Mini 4.5 호출을 연결했어요.</td>
+            <td>summary.html에 날짜별 요약 요청 화면을 만들고, ask.html을 ChatGPT 스타일 채팅으로 바꿔 Solar Mini 4.5 해석·근거 매칭·답변 흐름을 연결했어요. 로컬에서 예시 질문으로 확인했어요.</td>
             <td><span class="done">완료</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">Day 5</th>
-            <td>실제 수집 연결·발표 준비</td>
-            <td>질문·답변 화면은 완성했고, Vercel에는 API 임시 배포가 있어요. 전체 정적 배포와 자동 수집은 다음 단계예요. 자동 수집은 토큰 권한과 스케줄러 작업이 남아 있어요.</td>
+            <td>Vercel 배포·검증</td>
+            <td>질문·답변 화면은 완성해 GitHub에 올렸어요. ann-my-agent는 정적 파일/환경 변수 없이 API만 노출되는 상태라 Root Directory와 UPSTAGE_API_KEY를 확인한 뒤 재배포가 필요해요. 자동 수집은 후순위예요.</td>
             <td><span class="progress">진행 중</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">Day 6</th>
-            <td>발표</td>
-            <td><span class="todo">아직</span></td>
-            <td><span class="planned">예정</span></td>
+            <td>발표 자료·데모 준비</td>
+            <td>talk/intro.html, talk/roadmap.html을 만들고 3분 앱 시연 순서를 정리해요.</td>
+            <td><span class="progress">진행 중</span></td>
           </tr>
         </tbody>
       </table>
-      <p class="note">Day 2~3은 ‘완료’, Day 4~5는 ‘진행 중’, Day 6은 ‘예정’이에요.</p>
+      <p class="note">Day 2~4는 ‘완료’, Day 5~6은 ‘진행 중’이에요.</p>
     </section>
 
     <section class="item" id="item-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
@@ -492,6 +493,14 @@
           <span class="file-note">오늘·어제 요약 요청 화면(채팅형)</span>
         </li>
         <li>
+          <a href="talk/intro.html">talk/intro.html</a>
+          <span class="file-note">1분 과제 소개 발표 화면</span>
+        </li>
+        <li>
+          <a href="talk/roadmap.html">talk/roadmap.html</a>
+          <span class="file-note">검증 결과와 로드맵 발표 화면</span>
+        </li>
+        <li>
           <a href="app/index.html">app/index.html</a>
           <span class="file-note">카드 뉴스 결과 화면(수집 현황, 카드 여러 장, 체크리스트, 처리 기록)</span>
         </li>
@@ -524,6 +533,47 @@
           <span class="file-note">박유안의 AI 활용 메모</span>
         </li>
       </ul>
+    </section>
+
+    <section class="item" id="item-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0" hidden>
+      <h2 id="item-6-title"><span class="num">6</span> 개발 현황</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">구분</th>
+            <th scope="col">상태</th>
+            <th scope="col">내용</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="label">질문·답변 화면</th>
+            <td><span class="done">완료</span></td>
+            <td>ask.html을 ChatGPT 스타일 채팅으로 바꾸고, api/ask.py의 해석·근거 매칭·답변 흐름을 연결했어요. 로컬에서 예시 질문으로 확인했어요.</td>
+          </tr>
+          <tr>
+            <th scope="row" class="label">API·데이터</th>
+            <td><span class="done">완료</span></td>
+            <td>Solar Mini 4.5 호출과 2026-12-27 수집 3건 기반 근거 매칭이 동작해요. 자동 수집은 후순위예요.</td>
+          </tr>
+          <tr>
+            <th scope="row" class="label">Vercel</th>
+            <td><span class="progress">진행 중</span></td>
+            <td>ann-my-agent가 API만 노출하고 정적 페이지/환경 변수가 빠진 상태예요. Root Directory와 UPSTAGE_API_KEY를 확인한 뒤 재배포가 필요해요.</td>
+          </tr>
+          <tr>
+            <th scope="row" class="label">검증</th>
+            <td><span class="progress">진행 중</span></td>
+            <td>로컬 질문 1건은 확인했지만 실제 배포 화면의 최종 검증은 아직이에요.</td>
+          </tr>
+          <tr>
+            <th scope="row" class="label">자동 수집</th>
+            <td><span class="planned">후순위</span></td>
+            <td>Threads 권한과 스케줄러 작업이 남아 있어 이번 발표 범위에서는 제외해요.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">질문·답변 화면과 API 흐름은 완료했고, Vercel 배포/검증과 자동 수집 재개가 남아 있어요.</p>
     </section>
 
       </div>
