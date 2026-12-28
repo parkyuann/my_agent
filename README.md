@@ -37,7 +37,7 @@ my_agent/
 ## 실행 방법
 로컬에서는 `python tools/local_server.py`를 실행한 뒤 `http://localhost:8000/summary.html` 또는 `http://localhost:8000/ask.html`을 열어요. 현황판은 `http://localhost:8000/index.html`에서 볼 수 있어요.
 
-Vercel에는 정적 화면과 `api/ask.py` 함수만 배포해요. 자동 수집 스케줄러는 Vercel 서버리스에서 계속 돌지 않으므로 후순위로 미뤘어요. 현재 `ann-my-agent`는 API만 노출되고 정적 페이지/환경 변수가 빠진 상태라, Root Directory와 `UPSTAGE_API_KEY` 확인 후 재배포가 필요해요.
+Vercel에는 정적 화면과 `api/ask.py` 함수만 배포해요. 자동 수집 스케줄러는 Vercel 서버리스에서 계속 돌지 않으므로 후순위로 미뤘어요. `ann-my-agent`에는 `public/` 정적 파일과 `UPSTAGE_API_KEY`를 포함해 배포했고, `/`·`/ask.html`·`/talk/...`와 API를 확인했어요. 이후 화면 수정 시 `public/`에도 반영해야 해요.
 
 ## Vercel 배포
 1. `npx vercel login`으로 로그인한 뒤, Vercel에 `UPSTAGE_API_KEY` 환경 변수를 추가해요.
@@ -65,5 +65,5 @@ Vercel에는 정적 화면과 `api/ask.py` 함수만 배포해요. 자동 수집
 - 대상 범위는 choi.openai 1곳의 'AI' 관련 새 글이고, 키워드는 추후 확장해요.
 - 수집은 매일 08:00 KST부터 3시간 간격(08·11·14·17·20·23시)에 시도하고, 최근 30일 이내 게시물을 대상으로 해요. 처리 시간은 10분 이내(목표 5분)를 목표로 하고, 갱신은 하루 3회예요.
 - 성공 기준은 처리 시간 5분 이내, 누락 점검 체크리스트 3항목, 근거 링크 1개 이상이에요. 현재 값은 처리 시간 00:03(시연), 체크리스트 3/3, 근거 링크 실제 3건이고, 점수는 아직 산정하지 않았어요.
-- 자동 수집은 후순위로 미뤘고, Vercel 배포에는 스케줄러를 포함하지 않아요. Vercel에서는 `/api/ask` 질문·답변이 확인됐고, 정적 화면과 환경 변수는 재배포 후 확인해야 해요.
+- 자동 수집은 후순위로 미뤘고, Vercel 배포에는 스케줄러를 포함하지 않아요. Vercel에서는 `/api/ask`·`/api/summarize`와 정적 화면이 배포/검증됐어요.
 - 공유 범위는 본인만 비공개예요.

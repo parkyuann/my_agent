@@ -347,7 +347,7 @@
     <canvas id="sparkles" aria-hidden="true"></canvas>
     <p class="eyebrow">문서 담당 · 이번 주 현황</p>
     <h1>Threads AI 정보 수집과 정리</h1>
-    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 질문·답변 화면은 ChatGPT 스타일로 구현했고, Vercel 배포/검색을 확인 중이에요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
+    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 질문·답변 화면은 ChatGPT 스타일로 구현했고, Vercel 배포/검색을 완료했어요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
     <p class="header-actions">
       <a class="header-button" href="summary.html">오늘·어제 요약 요청 →</a>
       <a class="header-button header-button-ghost" href="ask.html">질문에 답 듣기 →</a>
@@ -445,18 +445,18 @@
           <tr>
             <th scope="row" class="label">Day 5</th>
             <td>Vercel 배포·검증</td>
-            <td>질문·답변 화면은 완성해 GitHub에 올렸어요. ann-my-agent는 정적 파일/환경 변수 없이 API만 노출되는 상태라 Root Directory와 UPSTAGE_API_KEY를 확인한 뒤 재배포가 필요해요. 자동 수집은 후순위예요.</td>
-            <td><span class="progress">진행 중</span></td>
+            <td>ann-my-agent에 public 정적 파일과 UPSTAGE_API_KEY를 포함해 배포했고, <code>/</code>, <code>/ask.html</code>, <code>/talk/...</code>와 <code>/api/ask</code>·<code>/api/summarize</code>를 확인했어요.</td>
+            <td><span class="done">완료</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">Day 6</th>
             <td>발표 자료·데모 준비</td>
-            <td>talk/intro.html, talk/roadmap.html을 만들고 3분 앱 시연 순서를 정리해요.</td>
-            <td><span class="progress">진행 중</span></td>
+            <td>talk/intro.html, talk/roadmap.html을 만들고 3분 앱 시연 순서를 정리했어요.</td>
+            <td><span class="done">완료</span></td>
           </tr>
         </tbody>
       </table>
-      <p class="note">Day 2~4는 ‘완료’, Day 5~6은 ‘진행 중’이에요.</p>
+      <p class="note">Day 2~6은 ‘완료’예요. 자동 수집은 후순위로 별도 남겨 두었어요.</p>
     </section>
 
     <section class="item" id="item-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
@@ -558,13 +558,18 @@
           </tr>
           <tr>
             <th scope="row" class="label">Vercel</th>
-            <td><span class="progress">진행 중</span></td>
-            <td>ann-my-agent가 API만 노출하고 정적 페이지/환경 변수가 빠진 상태예요. Root Directory와 UPSTAGE_API_KEY를 확인한 뒤 재배포가 필요해요.</td>
+            <td><span class="done">완료</span></td>
+            <td>ann-my-agent에 public 정적 파일과 UPSTAGE_API_KEY를 포함해 배포했어요. <code>/</code>, <code>/ask.html</code>, <code>/talk/...</code> 200과 <code>/api/ask</code>·<code>/api/summarize</code> 응답을 확인했어요.</td>
           </tr>
           <tr>
             <th scope="row" class="label">검증</th>
-            <td><span class="progress">진행 중</span></td>
-            <td>로컬 질문 1건은 확인했지만 실제 배포 화면의 최종 검증은 아직이에요.</td>
+            <td><span class="done">완료</span></td>
+            <td>배포 화면에서 정적 페이지와 질문·답변/요약 API를 확인했어요. 로컬 예시 질문의 근거 링크도 표시돼요.</td>
+          </tr>
+          <tr>
+            <th scope="row" class="label">발표 자료</th>
+            <td><span class="done">완료</span></td>
+            <td>talk/intro.html(1분 소개)과 talk/roadmap.html(검증·로드맵)을 만들고 3분 앱 시연 구성을 정리했어요.</td>
           </tr>
           <tr>
             <th scope="row" class="label">자동 수집</th>
