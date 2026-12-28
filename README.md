@@ -50,7 +50,7 @@ Vercel에는 정적 화면과 `api/ask.py` 함수만 배포해요. 자동 수집
 - 로컬 수집은 08:00 KST부터 3시간 간격으로 시도하고, `data/collect_state.json`에 마지막 시도·성공 시각을 남겨요. Vercel 배포에는 포함하지 않아요.
 
 ## 질문·답변
-- `ask.html`에서 질문을 넣으면 Solar Mini 4.5가 질문을 해석하고, `data/posts.json`에서 맞는 게시물을 골라 근거 링크와 함께 답해요.
+- `ask.html`(ChatGPT 스타일 채팅)에서 질문을 넣으면 Solar Mini 4.5가 질문을 해석하고, `data/posts.json`에서 맞는 게시물을 골라 근거 링크와 함께 답해요.
 - 근거가 없으면 “제공된 데이터에서 확인되지 않아요”라고 답해요.
 - 배포에서는 `data/posts.json`이 포함되며, 새 수집 파일을 반영하려면 재배포해요.
 
