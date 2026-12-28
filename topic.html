@@ -135,11 +135,11 @@
     <div class="hero-copy">
       <p class="eyebrow">주제 페이지 · 요구사항 요약</p>
       <h1>Threads AI 정보 수집과 정리</h1>
-      <p class="lead">무엇을 넣으면 무엇이 나온다: Threads AI 게시물·알림에서 수집된 새 글을 넣으면, 원문·시각·링크·수집 경로가 담긴 요약과 한 줄 요약·핵심 포인트 3개·태그·트렌드 관점·다음 확인이 있는 카드 뉴스 여러 장이 나와요.</p>
+      <p class="lead">사용자가 ‘오늘 새로운 소식 알려줘’ 또는 ‘어제 소식 알려줘’라고 말하면, 해당 날짜에 업로드된 게시물 내용을 Solar Mini 4.5로 요약해 전달해요. 요약에는 게시물 목록·핵심 포인트·태그·근거 링크를 담아요.</p>
     </div>
     <div class="keyfigures" aria-label="핵심 수치">
       <div class="keyfig"><div class="num">09:00</div><div class="label">매일 수집</div></div>
-      <div class="keyfig"><div class="num">3</div><div class="label">카드 뉴스 예시</div></div>
+      <div class="keyfig"><div class="num">1</div><div class="label">요약 답변</div></div>
       <div class="keyfig"><div class="num">30일</div><div class="label">수집 기간</div></div>
     </div>
   </header>
@@ -160,8 +160,8 @@
   <main class="main">
     <aside class="sidebar">
       <h2>한눈에</h2>
-      <p class="note">수집된 새 글 → 카드 뉴스 여러 장</p>
-      <svg class="flow" viewBox="0 0 320 380" role="img" aria-label="Threads 수집된 새 글에서 수집, 정리, 트렌드 요약, 카드 뉴스 여러 장으로 이어지는 흐름">
+      <p class="note">수집된 새 글 → 날짜 확인 → Solar Mini 4.5 요약 → 답변</p>
+      <svg class="flow" viewBox="0 0 320 380" role="img" aria-label="Threads 수집된 새 글에서 날짜 확인, Solar Mini 4.5 요약, 사용자 답변으로 이어지는 흐름">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#1b4f9c"></path>
@@ -177,9 +177,9 @@
         <g fill="#17212b" font-size="13" text-anchor="middle">
           <text x="160" y="34">Threads 수집된 새 글</text>
           <text x="160" y="94">수집</text>
-          <text x="160" y="154">정리</text>
-          <text x="160" y="214">트렌드 요약</text>
-          <text x="160" y="274">카드 뉴스 여러 장</text>
+          <text x="160" y="154">날짜 확인</text>
+          <text x="160" y="214">Solar Mini 4.5 요약</text>
+          <text x="160" y="274">사용자 답변</text>
         </g>
         <g stroke="#1b4f9c" stroke-width="1.5" marker-end="url(#arrow)">
           <line x1="160" y1="48" x2="160" y2="68"></line>
@@ -191,7 +191,7 @@
       <ul class="facts">
         <li><span>계정</span><strong>choi.openai 1곳</strong></li>
         <li><span>키워드</span><strong>추후 확장</strong></li>
-        <li><span>수집</span>하루 1회 · 오전 9시</li>
+        <li><span>수집</span>08:00부터 3시간 간격</li>
         <li><span>갱신</span>하루 3회</li>
       </ul>
       <p class="note">대상 범위: choi.openai 1곳의 게시물이에요. 키워드는 추후 확장해요.</p>
@@ -206,7 +206,7 @@
           <li>박유안 · AI 엔지니어 취업 준비</li>
           <li>Threads AI 정보를 팔로우·알림·틈틈이 직접 확인</li>
           <li>놓치는 정보가 많고, 틈틈이 시간을 내야 하는 부담</li>
-          <li>이번 범위: 매일 09시 수집된 새 글 확인 → 카드 뉴스 여러 장</li>
+          <li>이번 범위: 매일 09시 수집된 새 글 확인 → 날짜별 요약 답변</li>
         </ul>
       </section>
 
@@ -214,10 +214,10 @@
         <p class="kicker">02 · 목적</p>
         <h2>무엇을 줄이거나 높이려는지</h2>
         <ul>
-          <li>Threads AI 최신 정보를 모아 카드 뉴스로 정리</li>
-          <li>AI 트렌드 파악</li>
+          <li>사용자가 말한 날짜(오늘·어제)의 Threads 게시물을 모아 요약</li>
+          <li>Solar Mini 4.5 API로 요약해 바로 전달</li>
           <li>빠뜨림은 적고, 부담은 낮게</li>
-          <li>목표 수집된 새 글 5분 이내 / 한계 10분 이내</li>
+          <li>목표 요약 전달 5분 이내 / 한계 10분 이내</li>
         </ul>
       </section>
 
@@ -227,8 +227,10 @@
         <ul>
           <li>Threads AI 게시물·알림, 팔로우 계정 중심</li>
           <li>계정 choi.openai 1곳 · 키워드는 추후 확장 (실제 링크: https://www.threads.com/@choi.openai)</li>
-          <li>수집: 하루 1회, 오전 9시 알림 확인</li>
+          <li>수집: 매일 08:00 KST부터 3시간 간격 자동 수집</li>
           <li>수집된 새 글: 확인한 내용 중 수집된 새 글만 처리</li>
+          <li>사용자 질문: ‘오늘 새로운 소식 알려줘’ 또는 ‘어제 소식 알려줘’처럼 대상 날짜를 묻는 말</li>
+          <li>대상 날짜: 질문의 오늘·어제를 KST 기준 날짜로 정함</li>
         </ul>
         <h3>이번 범위의 수집된 새 글(가상 자료)</h3>
         <table>
@@ -243,7 +245,7 @@
             <tr><td class="label">게시 시각</td><td>2026년 12월 18일 오전(예시)</td></tr>
             <tr><td class="label">링크</td><td>https://www.threads.com/@choi.openai</td></tr>
             <tr><td class="label">수집 경로</td><td>자동 수집 후 알림에서 확인</td></tr>
-            <tr><td class="label">처리 방식</td><td>수집된 새 글만 골라 카드 뉴스 여러 장으로 정리해요.</td></tr>
+            <tr><td class="label">처리 방식</td><td>수집된 새 글만 골라 요약해 답변에 담아 보내요.</td></tr>
           </tbody>
         </table>
       </section>
@@ -261,37 +263,37 @@
                 <tr><th scope="col">항목</th><th scope="col">내용</th></tr>
               </thead>
               <tbody>
-                <tr><td class="label">저장 형식</td><td>카드 뉴스 여러 장 + 카드 뉴스 1장</td></tr>
+                <tr><td class="label">저장 형식</td><td>요약 답변 1개(대화 화면)</td></tr>
                 <tr><td class="label">태그 체계</td><td>주제·기술·도구 각 1개, 최대 3개</td></tr>
                 <tr><td class="label">갱신 주기</td><td>하루 3회</td></tr>
                 <tr><td class="label">공유 범위</td><td>본인만 비공개</td></tr>
-                <tr><td class="label">대상 범위</td><td>choi.openai 1곳, 'AI' 1개 새 글만 카드 뉴스 여러 장</td></tr>
+                <tr><td class="label">대상 범위</td><td>choi.openai 1곳, 'AI' 1개 새 글만 요약 답변</td></tr>
               </tbody>
             </table>
           </div>
           <div>
-            <h3>카드 뉴스 여러 장의 구성</h3>
+            <h3>요약 답변의 구성</h3>
             <table>
               <thead>
                 <tr><th scope="col">요약 항목</th><th scope="col">담기는 내용</th></tr>
               </thead>
               <tbody>
-                <tr><td class="label">수집</td><td>원문, 게시 시각, 출처 링크, 수집 시각, 수집 경로</td></tr>
-                <tr><td class="label">정리</td><td>한 줄 요약, 핵심 포인트 3개, 태그 최대 3개</td></tr>
-                <tr><td class="label">트렌드 요약</td><td>이번 주 관점 의미 1~2문장, 근거 수집된 새 글, 일반화 한계 표시</td></tr>
-                <tr><td class="label">다음 확인</td><td>확인 필요 점, 다음 수집된 새 글 제안</td></tr>
+                <tr><td class="label">날짜 확인</td><td>오늘·어제 등 대상 날짜와 기준(KST)</td></tr>
+                <tr><td class="label">요약</td><td>게시물 목록·한 줄 요약·핵심 포인트 3개·태그 최대 3개</td></tr>
+                <tr><td class="label">근거</td><td>게시물 고유 링크(계정 페이지·예시 자리 제외)</td></tr>
+                <tr><td class="label">다음 확인</td><td>다음 수집·확인할 점</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-        <p class="note">수집·정리·트렌드 요약은 결과 화면 안의 요약 항목으로 담고, 상세 기록은 데이터베이스에도 남겨요.</p>
+        <p class="note">수집과 요약은 답변 안의 요약 항목으로 담고, 상세 기록은 데이터베이스에도 남겨요.</p>
       </section>
 
       <section class="card" id="s5">
         <p class="kicker">05 · 제약조건</p>
         <h2>쓸 수 없는 자료와 지켜야 할 것</h2>
         <ul>
-          <li>이번 주 Threads AI → 카드 뉴스 출력 범위 안에서 다룸</li>
+          <li>이번 주 Threads AI → 요약 답변 출력 범위 안에서 다룸</li>
           <li>틈틈이 보는 부담을 줄이는 방향</li>
         </ul>
         <h3>제약 조건</h3>
@@ -302,8 +304,8 @@
           <tbody>
             <tr><td class="label">수집 기간</td><td>최근 30일 이내 게시물</td></tr>
             <tr><td class="label">시간</td><td>수집 처리 10분 이내 / 목표 5분 이내</td></tr>
-            <tr><td class="label">도구</td><td>Threads 알림·게시물 화면만</td></tr>
-            <tr><td class="label">자동화</td><td>이번 주부터 자동 수집·정리, 수집된 새 글 기준</td></tr>
+            <tr><td class="label">도구</td><td>Threads API·Upstage Solar API</td></tr>
+            <tr><td class="label">자동화</td><td>08:00부터 3시간 간격 자동 수집·요약</td></tr>
           </tbody>
         </table>
       </section>
@@ -324,16 +326,16 @@
           <tbody>
             <tr><td class="label">처리 시간</td><td class="todo">아직</td><td>5분 이내</td><td>게시물 선택부터 저장 완료까지</td></tr>
             
-            <tr><td class="label">누락 점검 체크리스트</td><td class="todo">아직</td><td>3항목 모두 확인</td><td>결과 화면에서 수집·정리·트렌드 3항목의 빠진 항목을 눈으로 확인(3/3이면 통과)</td></tr>
+            <tr><td class="label">누락 점검 체크리스트</td><td class="todo">아직</td><td>3항목 모두 확인</td><td>결과 화면에서 날짜 확인·요약·근거 링크 3항목의 빠진 항목을 눈으로 확인(3/3이면 통과)</td></tr>
             <tr><td class="label">근거 링크 포함 여부</td><td class="todo">아직</td><td>1개 이상</td><td>출처·근거 칸에 게시물 고유 주소가 1개 이상인지 확인(계정 페이지·예시 자리 제외), 1개 이상이면 통과</td></tr>
           </tbody>
         </table>
         <p class="note">측정 범위: choi.openai의 'AI' 관련 수집된 새 글. 지금 값은 아직 재지 않아 ‘아직’으로 두었어요. 체크리스트 3항목과 근거 링크 판정 기준은 아래에 적었어요.</p>
         <h3>체크리스트 3항목</h3>
         <ul>
-          <li><span class="label">수집:</span> 원문(또는 요지), 게시 시각, 출처 링크, 수집 시각, 수집 경로가 모두 있는가.</li>
-          <li><span class="label">정리:</span> 한 줄 요약, 핵심 포인트 3개, 태그(최대 3개)가 모두 있는가.</li>
-          <li><span class="label">트렌드:</span> 이번 주 관점 의미 1~2문장, 근거 수집된 새 글, 일반화 한계 표시가 모두 있는가.</li>
+          <li><span class="label">수집:</span> 해당 날짜에 업로드된 게시물이 빠짐없이 모였는가(원문·게시 시각·출처 링크·수집 시각·수집 경로).</li>
+          <li><span class="label">요약:</span> Solar Mini 4.5가 게시물 내용을 요약하고 한 줄 요약·핵심 포인트 3개·태그(최대 3개)를 담았는가.</li>
+          <li><span class="label">근거:</span> 요약에 게시물 고유 링크가 1개 이상 있는가(계정 페이지·예시 자리 제외).</li>
         </ul>
         <p class="note">3/3이면 성공, 하나라도 빠지면 실패이며 빠진 항목을 남겨요. 각 항목은 화면에서 1분 안에 확인할 수 있는 것만 담았어요. 근거 링크는 계정 페이지가 아닌 게시물 고유 주소 1개 이상을 기준으로 하고, 예시 자리나 계정 페이지 주소는 세지 않아요. 가능하면 링크를 눌러 열리는지도 확인해요.</p>
       </section>
@@ -358,7 +360,7 @@
           </div>
           <div class="include">
             <h3>포함</h3>
-            <p>결과 화면 안의 요약 항목(수집·정리·트렌드 요약)은 포함해요.</p>
+            <p>결과 화면 안의 요약 항목(수집·요약·근거)은 포함해요.</p>
           </div>
         </div>
       </section>
@@ -367,7 +369,7 @@
   </main>
 
   <footer>
-    <p>기준: draft.md 1~7번 · 범위: 수집된 새 글 → 카드 뉴스 여러 장 · 이 페이지 밖의 값은 다루지 않아요.</p>
+    <p>기준: draft.md 1~7번 · 범위: 수집된 새 글 → 날짜별 요약 답변 · 이 페이지 밖의 값은 다루지 않아요.</p>
     <p>초안에 없는 값은 '아직', 예시의 실제 값은 확인 후에 채워요.</p>
   </footer>
 

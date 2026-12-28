@@ -5,3 +5,10 @@ github-publish/
 .DS_Store
 .solar-work/
 game/.solar-work/
+
+__pycache__/
+data/collect_state.json
+
+.vercel
+.vercel/
+.vercel

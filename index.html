@@ -6,21 +6,25 @@
 <title>Threads AI 현황판</title>
 <style>
   :root {
-    --ink: #17212b;
-    --muted: #5b6875;
-    --line: #d8dee5;
-    --bg: #f2f4f7;
-    --card: #ffffff;
-    --accent: #1b4f9c;
-    --accent-soft: #e8eef7;
-    --gray-soft: #e9ecf0;
-    --green: #1b6b4b;
-    --green-soft: #e6f2ea;
+    --ink: #e9edf6;
+    --muted: #9aa5b8;
+    --line: rgba(148, 163, 184, 0.16);
+    --bg: #070a12;
+    --card: #0c1220;
+    --accent: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --gray-soft: rgba(148, 163, 184, 0.10);
+    --green: #4ade80;
+    --green-soft: rgba(34, 197, 94, 0.14);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background:
+      radial-gradient(1100px 700px at 12% -8%, rgba(99, 102, 241, 0.22), transparent 60%),
+      radial-gradient(900px 600px at 92% 0%, rgba(34, 211, 238, 0.14), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     font-size: 15px;
@@ -30,7 +34,7 @@
   .wrap { max-width: 1440px; margin: 0 auto; padding: 28px 40px 56px; }
   .eyebrow {
     margin: 0 0 8px;
-    color: var(--accent);
+    color: #a5b4fc;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .12em;
@@ -45,7 +49,7 @@
   .subtitle {
     margin: 0 0 28px;
     max-width: 980px;
-    color: #333;
+    color: var(--muted);
     font-size: 16px;
   }
 
@@ -56,19 +60,32 @@
     padding: 34px 36px 30px;
     border-radius: 22px;
     background:
-      radial-gradient(120% 140% at 10% 0%, rgba(56, 189, 248, 0.30), transparent 55%),
-      radial-gradient(100% 120% at 92% 8%, rgba(99, 102, 241, 0.28), transparent 55%),
-      #0b1220;
+      radial-gradient(120% 140% at 10% 0%, rgba(34, 211, 238, 0.20), transparent 55%),
+      radial-gradient(100% 120% at 92% 8%, rgba(99, 102, 241, 0.32), transparent 55%),
+      #080c16;
     color: #eef2ff;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(120% 100% at 50% 0%, #000 15%, transparent 78%);
+    -webkit-mask-image: radial-gradient(120% 100% at 50% 0%, #000 15%, transparent 78%);
+    pointer-events: none;
   }
   header > .eyebrow,
   header > h1,
   header > .subtitle {
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
   header .eyebrow {
-    color: #93c5fd;
+    color: #a5b4fc;
   }
   header h1 {
     max-width: 980px;
@@ -76,15 +93,50 @@
   }
   header .subtitle {
     margin: 0;
-    color: #c7d2e0;
+    color: #b6c0d4;
   }
+  .header-actions {
+    position: relative;
+    z-index: 2;
+    margin: 20px 0 0;
+  }
+  .header-button {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1b1f2a;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .header-button:hover { background: #e0e7ff; }
+  .header-button + .header-button { margin-left: 8px; }
+  .header-button-ghost {
+    background: transparent;
+    color: #eef2ff;
+    border: 1px solid rgba(238, 242, 255, 0.6);
+  }
+  .header-button-ghost:hover { background: rgba(255, 255, 255, 0.12); }
   #sparkles {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     pointer-events: none;
+    opacity: 0;
+    animation: sparkle-fade 1.2s ease-out 0.15s forwards;
+  }
+  @keyframes sparkle-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #sparkles {
+      animation: none;
+      opacity: 1;
+    }
   }
   @media (max-width: 700px) {
     header {
@@ -94,15 +146,20 @@
   }
   .item {
     margin: 0 0 24px;
-    background: var(--card);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+      var(--card);
     border: 1px solid var(--line);
-    border-top: 4px solid var(--accent);
+    border-top: 4px solid #4f46e5;
+    border-radius: 18px;
     padding: 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
   }
   .item h2 {
     margin: 0 0 14px;
     font-size: 22px;
     line-height: 1.35;
+    color: #f2f5fb;
   }
   .item h2 .num {
     display: inline-block;
@@ -115,8 +172,9 @@
   .task-line {
     margin: 0;
     font-size: 18px;
+    color: #dbe2ee;
   }
-  .task-line strong { color: var(--accent); }
+  .task-line strong { color: #a5b4fc; }
   .sep { margin: 0 8px; color: var(--muted); }
   table {
     width: 100%;
@@ -131,36 +189,46 @@
     vertical-align: top;
     word-break: keep-all;
     overflow-wrap: break-word;
+    color: #d5dce8;
   }
   thead th {
     background: var(--gray-soft);
+    color: #cbd5e1;
     font-weight: 700;
   }
-  tbody tr:nth-child(even) { background: #fafbfc; }
-  th[scope="row"] { background: #fbfcfd; }
-  .label { font-weight: 700; }
+  tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.045); }
+  th[scope="row"] { background: rgba(148, 163, 184, 0.03); color: #e9edf6; }
+  .label { font-weight: 700; color: #e9edf6; }
   .todo {
     display: inline-block;
     padding: 2px 10px;
-    border: 1px dashed #b9c0c9;
-    background: #ffffff;
-    color: #6b7683;
+    border: 1px dashed rgba(148, 163, 184, 0.4);
+    background: transparent;
+    color: #a7b0c0;
     font-weight: 700;
   }
   .done {
     display: inline-block;
     padding: 2px 10px;
-    border: 1px solid #2f7d4f;
-    background: #d9e9dd;
-    color: #14532d;
+    border: 1px solid rgba(74, 222, 128, 0.55);
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
     font-weight: 700;
   }
   .planned {
     display: inline-block;
     padding: 2px 10px;
-    border: 1px solid #b9c0c9;
-    background: #e9ecf0;
-    color: #3b4550;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(148, 163, 184, 0.10);
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .progress {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
     font-weight: 700;
   }
   .note {
@@ -176,20 +244,22 @@
   .dual h3 {
     margin: 0 0 8px;
     font-size: 17px;
+    color: #f2f5fb;
   }
   .dual ul, .links ul {
     margin: 0;
     padding-left: 1.15em;
   }
-  .dual li { margin: 5px 0; }
+  .dual li { margin: 5px 0; color: #d5dce8; }
   .links { margin: 0; padding: 0; list-style: none; }
   .links li {
     margin: 8px 0;
     padding: 10px 12px;
     border: 1px solid var(--line);
-    background: #fbfcfd;
+    background: rgba(148, 163, 184, 0.04);
+    border-radius: 12px;
   }
-  .links a { font-weight: 700; color: var(--accent); }
+  .links a { font-weight: 700; color: #a5b4fc; }
   #item-2 table th:nth-child(2),
   #item-2 table th:nth-child(3),
   #item-2 table th:nth-child(5),
@@ -223,7 +293,8 @@
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-left: 4px solid transparent;
-    background: var(--card);
+    border-radius: 12px;
+    background: rgba(148, 163, 184, 0.04);
     color: var(--ink);
     font: inherit;
     font-size: 15px;
@@ -231,15 +302,15 @@
     text-align: left;
     cursor: pointer;
   }
-  .tab:hover { border-color: #a9b4c0; background: #fbfcfd; }
+  .tab:hover { border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.08); }
   .tab[aria-selected="true"] {
-    border-color: var(--accent);
+    border-color: rgba(129, 140, 248, 0.6);
     border-left-color: var(--accent);
     background: var(--accent-soft);
-    color: var(--accent);
+    color: #e0e7ff;
     font-weight: 700;
   }
-  .tab:focus-visible { outline: 3px solid #9db8d8; outline-offset: 2px; }
+  .tab:focus-visible { outline: 3px solid rgba(129, 140, 248, 0.55); outline-offset: 2px; }
   .tab .tab-num {
     display: inline-block;
     min-width: 22px;
@@ -249,7 +320,7 @@
     font-weight: 700;
     text-align: center;
   }
-  .tab[aria-selected="true"] .tab-num { color: var(--accent); }
+  .tab[aria-selected="true"] .tab-num { color: #a5b4fc; }
   [role="tabpanel"] { min-width: 0; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; gap: 18px; }
@@ -276,7 +347,11 @@
     <canvas id="sparkles" aria-hidden="true"></canvas>
     <p class="eyebrow">문서 담당 · 이번 주 현황</p>
     <h1>Threads AI 정보 수집과 정리</h1>
-    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 값은 topic.html의 실제 표를 기준으로 했어요.</p>
+    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
+    <p class="header-actions">
+      <a class="header-button" href="summary.html">오늘·어제 요약 요청 →</a>
+      <a class="header-button header-button-ghost" href="ask.html">질문에 답 듣기 →</a>
+    </p>
   </header>
 
   <main>
@@ -293,7 +368,7 @@
 
     <section class="item" id="item-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
       <h2 id="item-1-title"><span class="num">1</span> 과제 한 줄</h2>
-      <p class="task-line"><strong>과제</strong> Threads 새 글 수집과 카드뉴스 정리<span class="sep">|</span><strong>담당자</strong> 박유안</p>
+      <p class="task-line"><strong>과제</strong> Threads 새 글 수집과 날짜별 요약(Solar Mini 4.5)<span class="sep">|</span><strong>담당자</strong> 박유안</p>
     </section>
 
     <section class="item" id="item-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
@@ -311,7 +386,7 @@
         <tbody>
           <tr>
             <th scope="row" class="label">처리 시간</th>
-            <td><span class="todo">아직</span></td>
+            <td>00:03 <span class="todo">시연</span></td>
             <td>5분 이내</td>
             <td>게시물 선택부터 저장 완료까지</td>
             <td><span class="todo">아직</span></td>
@@ -319,21 +394,21 @@
           
           <tr>
             <th scope="row" class="label">누락 점검 체크리스트</th>
-            <td><span class="todo">아직</span></td>
+            <td><span class="done">3/3</span></td>
             <td>3항목 모두 확인</td>
-            <td><span class="todo">아직</span></td>
+            <td>결과 화면에서 날짜 확인·요약·근거 링크 3항목의 빠진 항목을 확인</td>
             <td><span class="todo">아직</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">근거 링크 포함 여부</th>
-            <td><span class="todo">아직</span></td>
+            <td>1개 이상 <span class="todo">실제 3건</span></td>
             <td>1개 이상</td>
-            <td><span class="todo">아직</span></td>
+            <td>출처·근거 칸에 게시물 고유 주소가 있는지 확인(계정 페이지·예시 자리 제외)</td>
             <td><span class="todo">아직</span></td>
           </tr>
         </tbody>
       </table>
-      <p class="note">주제.html의 성공 기준 표에서 지금 값과 재는 방법이 비어 있는 칸은 ‘아직’으로 두었어요. 점수는 아직 측정값이 없어 ‘아직’이에요.</p>
+      <p class="note">app/index.html에서 확인한 값을 적었어요. 처리 시간은 시연 기록이라 실제 수집에는 아직 재지 않았고, 점수는 아직 산정하지 않았어요. 체크리스트 3/3과 근거 링크는 실제 3건에서 확인했어요.</p>
     </section>
 
     <section class="item" id="item-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
@@ -362,15 +437,15 @@
           </tr>
           <tr>
             <th scope="row" class="label">Day 4</th>
-            <td>다중 카드뉴스 화면 구현</td>
-            <td><span class="todo">아직</span></td>
-            <td><span class="planned">예정</span></td>
+            <td>날짜별 질문·요약 화면 구현</td>
+            <td>summary.html에 날짜별 요약 요청 화면을 만들고 Solar Mini 4.5 호출을 연결했어요.</td>
+            <td><span class="done">완료</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">Day 5</th>
             <td>실제 수집 연결·발표 준비</td>
-            <td><span class="todo">아직</span></td>
-            <td><span class="planned">예정</span></td>
+            <td>질문·답변 화면은 완성했고, Vercel에는 API 임시 배포가 있어요. 전체 정적 배포와 자동 수집은 다음 단계예요. 자동 수집은 토큰 권한과 스케줄러 작업이 남아 있어요.</td>
+            <td><span class="progress">진행 중</span></td>
           </tr>
           <tr>
             <th scope="row" class="label">Day 6</th>
@@ -380,7 +455,7 @@
           </tr>
         </tbody>
       </table>
-      <p class="note">Day 2와 Day 3은 ‘완료’, Day 4~6은 ‘예정’이에요.</p>
+      <p class="note">Day 2~3은 ‘완료’, Day 4~5는 ‘진행 중’, Day 6은 ‘예정’이에요.</p>
     </section>
 
     <section class="item" id="item-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
@@ -389,15 +464,17 @@
         <div>
           <h3>막힌 것</h3>
           <ul>
-            <li>없음</li>
+            <li>Threads API 자격 증명과 Advanced Access 승인이 없어 자동 수집이 안 돼요. 지금은 공개 게시물 페이지와 검색으로 수동 확인해요.</li>
+            <li>처리 시간은 시연으로만 기록됐고, 실제 수집 소요 시간은 아직 재지 않았어요.</li>
+            <li>점수는 아직 산정하지 않았어요.</li>
           </ul>
         </div>
         <div>
           <h3>도움이 필요한 것</h3>
           <ul>
-            <li>각 지표의 현재 측정값을 채워요.</li>
-            <li>체크리스트 3항목과 근거 링크 판단 기준을 정해요.</li>
-            <li>정한 기준에 맞춰 점수를 매기고 ‘아직’ 칸을 줄여요.</li>
+            <li>앱 ID/시크릿과 사용자 액세스 토큰을 준비하고 Advanced Access 승인 또는 테스터 조회 가능 여부를 확인해요.</li>
+            <li><code>/profile_posts</code> 또는 <code>/me/threads</code>에 since·until을 보내는 자동 수집 스크립트와 매일 09:00 스케줄을 연결해요.</li>
+            <li>실제 수집에 처리 시간을 재고, 정한 기준으로 점수를 매겨요.</li>
           </ul>
         </div>
       </div>
@@ -406,6 +483,30 @@
     <section class="item" id="item-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
       <h2 id="item-5-title"><span class="num">5</span> 결과물 링크</h2>
       <ul class="links">
+        <li>
+          <a href="ask.html">ask.html</a>
+          <span class="file-note">질문·답변 화면(근거 링크 포함)</span>
+        </li>
+        <li>
+          <a href="summary.html">summary.html</a>
+          <span class="file-note">오늘·어제 요약 요청 화면(채팅형)</span>
+        </li>
+        <li>
+          <a href="app/index.html">app/index.html</a>
+          <span class="file-note">카드 뉴스 결과 화면(수집 현황, 카드 여러 장, 체크리스트, 처리 기록)</span>
+        </li>
+        <li>
+          <a href="data/posts.json">data/posts.json</a>
+          <span class="file-note">2026-12-27 수집 3건의 원문·요약·포인트·태그·근거·한계</span>
+        </li>
+        <li>
+          <a href="work/real-collection-2026-12-27.md">work/real-collection-2026-12-27.md</a>
+          <span class="file-note">실제 수집 기록과 재확인</span>
+        </li>
+        <li>
+          <a href="work/review.md">work/review.md</a>
+          <span class="file-note">수집·화면 검수 기록</span>
+        </li>
         <li>
           <a href="topic.html">topic.html</a>
           <span class="file-note">Threads AI 정보 수집과 정리 주제 페이지</span>
@@ -422,7 +523,6 @@
           <a href="agents-memo.txt">agents-memo.txt</a>
           <span class="file-note">박유안의 AI 활용 메모</span>
         </li>
-        
       </ul>
     </section>
 
@@ -486,6 +586,9 @@
       var particles = [];
       var rafId = null;
       var running = false;
+      var minSize = 0.6;
+      var maxSize = 1.4;
+      var density = 100;
 
       function random(min, max) {
         return min + Math.random() * (max - min);
@@ -495,7 +598,7 @@
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          r: random(0.4, 1.4),
+          r: random(minSize, maxSize),
           vx: random(-0.08, 0.08),
           vy: random(-0.22, -0.04),
           alpha: random(0.15, 0.85),
@@ -513,7 +616,7 @@
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        var target = Math.max(80, Math.min(200, Math.round((width * height) / 2500)));
+        var target = Math.max(40, Math.round((width * height) / (400 * 400) * density));
         while (particles.length < target) particles.push(makeParticle());
         if (particles.length > target) particles.length = target;
       }
@@ -584,7 +687,7 @@
         var y = clientY - rect.top;
         if (x < 0 || y < 0 || x > width || y > height) return;
 
-        for (var i = 0; i < 14; i++) {
+        for (var i = 0; i < 4; i++) {
           var angle = Math.random() * Math.PI * 2;
           var speed = random(0.4, 1.8);
           particles.push({
@@ -598,7 +701,7 @@
             twinkleSpeed: random(0.8, 2)
           });
         }
-        if (particles.length > 220) particles.splice(0, particles.length - 220);
+        if (particles.length > 260) particles.splice(0, particles.length - 260);
         if (!running && !reduceMotion.matches) loop();
       }
 
