@@ -2,12 +2,227 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=talk/intro.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>소개</title>
-<script>location.replace('talk/intro.html');</script>
+<title>Threads AI 정보 수집과 정리 — my_agent</title>
+<style>
+  :root {
+    --fg: #1f2328;
+    --muted: #57606a;
+    --line: #d8dee4;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --accent: #1f6feb;
+    --dark: #24292f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .topbar {
+    background: var(--dark);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .topbar .repo { font-weight: 700; }
+  .topbar .repo span { color: #9da7b3; font-weight: 400; }
+  .topbar .pill {
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: #e6edf3;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  .readme {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 36px 40px 40px;
+    box-shadow: 0 1px 3px rgba(31, 35, 40, .06);
+  }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: 34px;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+  .lead {
+    margin: 0 0 24px;
+    max-width: 820px;
+    color: #3b4855;
+    font-size: 17px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 12px 0 20px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .meta strong { color: var(--fg); }
+  h2 {
+    margin: 34px 0 12px;
+    font-size: 24px;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+  }
+  h2:first-of-type { margin-top: 28px; }
+  .retro { margin: 0; padding: 0; list-style: none; }
+  .retro li {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    background: #f6f8fa;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+  }
+  .retro li:last-child { margin-bottom: 0; }
+  .retro .label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .retro .text { font-size: 16px; }
+  .links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links a {
+    display: block;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .links a:hover { border-color: var(--accent); background: #f5f9ff; text-decoration: none; }
+  .links strong { display: block; font-size: 16px; }
+  .links small { display: block; color: var(--muted); font-size: 13px; }
+  .tree {
+    margin: 14px 0 0;
+    padding: 16px 18px;
+    background: #f6f8fa;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .tree .dir { color: #0550ae; }
+  .tree .file { color: #1f2328; }
+  .tree .muted { color: var(--muted); }
+  .note { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+  .footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .readme { padding: 24px 20px 28px; }
+    h1 { font-size: 27px; }
+    .links { grid-template-columns: 1fr; }
+    .topbar { font-size: 13px; }
+  }
+</style>
 </head>
 <body>
-<p><a href="talk/intro.html">소개 화면으로 이동</a></p>
+<div class="topbar">
+  <div class="repo">parkyuann <span>/</span> my_agent</div>
+  <div class="pill">정적 페이지</div>
+</div>
+<main class="wrap">
+  <section class="readme">
+    <p class="eyebrow">Day 5 · 1인 완료 기준</p>
+    <h1>Threads AI 정보 수집과 정리</h1>
+    <p class="lead">사용자가 ‘오늘 새로운 소식 알려줘’ 또는 ‘어제 소식 알려줘’라고 말하면, 해당 날짜에 업로드된 Threads 게시물을 Solar Mini 4.5로 요약해 전달하는 과제예요. 수집된 새 글에서 날짜별 요약을 만들고, 근거 링크를 함께 보여 줍니다.</p>
+    <div class="meta">
+      <span><strong>담당</strong> 박유안</span>
+      <span><strong>범위</strong> choi.openai 1곳 · ‘AI’ 새 글</span>
+      <span><strong>자동 수집</strong> 후순위</span>
+      <span><strong>회고</strong> 2026-12-29</span>
+    </div>
+
+    <h2>일주일 회고</h2>
+    <ul class="retro">
+      <li>
+        <span class="label">처음 계획과 결과의 차이</span>
+        <span class="text">초기에 그냥 카드뉴스 형태로 모아주는 방향으로 설정했지만 챗봇으로 방향 전환</span>
+      </li>
+      <li>
+        <span class="label">남은 한계</span>
+        <span class="text">평가지표를 통한 정량적 평가 부재</span>
+      </li>
+      <li>
+        <span class="label">2주차에 가져갈 것</span>
+        <span class="text">초기에 계획을 명확히 설정 후 작업을 진행하자</span>
+      </li>
+    </ul>
+    <p class="note">자세한 2쪽 보고서는 <a href="retro.pdf">retro.pdf</a>, 원본은 <a href="retro.md">retro.md</a>에서 볼 수 있어요.</p>
+
+    <h2>둘러보기</h2>
+    <ul class="links">
+      <li><a href="dashboard.html"><strong>현황판</strong><small>지금과 목표, 로드맵, 막힌 것, 개발 현황</small></a></li>
+      <li><a href="topic.html"><strong>주제 페이지</strong><small>사용자·목적·입력·출력·제약조건·성공 기준</small></a></li>
+      <li><a href="ask.html"><strong>질문·답변</strong><small>질문에 답하고 근거 링크를 보여 주는 채팅</small></a></li>
+      <li><a href="summary.html"><strong>요약 요청</strong><small>날짜를 골라 그날의 게시물을 요약</small></a></li>
+      <li><a href="talk/intro.html"><strong>1분 소개</strong><small>과제 소개 발표 화면</small></a></li>
+      <li><a href="talk/roadmap.html"><strong>로드맵</strong><small>검증 결과와 남은 일</small></a></li>
+    </ul>
+
+    <h2>주요 파일</h2>
+    <div class="tree">
+      <div><span class="dir">my_agent/</span></div>
+      <div>├─ <span class="file">index.html</span> <span class="muted">이 페이지(회고 포함)</span></div>
+      <div>├─ <span class="file">dashboard.html</span> <span class="muted">현황판 · 6번 일주일 회고</span></div>
+      <div>├─ <span class="file">topic.html</span> <span class="muted">요구사항 요약</span></div>
+      <div>├─ <span class="file">ask.html</span> <span class="muted">질문·답변</span></div>
+      <div>├─ <span class="file">summary.html</span> <span class="muted">날짜별 요약</span></div>
+      <div>├─ <span class="file">talk/intro.html</span> <span class="muted">1분 소개</span></div>
+      <div>├─ <span class="file">talk/roadmap.html</span> <span class="muted">로드맵</span></div>
+      <div>├─ <span class="file">retro.pdf</span> <span class="muted">회고 보고서(A4 2쪽)</span></div>
+      <div>└─ <span class="file">retro.md</span> <span class="muted">회고 원본</span></div>
+    </div>
+
+    <div class="footer">
+      <span>2026년 12월 29일 · 박유안</span>
+      <span><a href="talk/intro.html">1분 소개로 이동</a></span>
+    </div>
+  </section>
+</main>
 </body>
 </html>
