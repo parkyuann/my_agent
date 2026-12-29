@@ -135,11 +135,23 @@
     overflow-wrap: anywhere;
   }
   .assistant .bubble {
+    padding: 15px 18px;
     background: #fff;
     border: 1px solid var(--line);
     border-radius: 18px 18px 18px 6px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    font-size: 15.5px;
+    line-height: 1.8;
+    letter-spacing: -.01em;
+    white-space: normal;
+    text-wrap: pretty;
   }
+  .assistant .bubble p {
+    margin: 0 0 0.7em;
+    white-space: pre-wrap;
+  }
+  .assistant .bubble p:first-child { margin-top: 0; }
+  .assistant .bubble p:last-child { margin-bottom: 0; }
   .user .bubble {
     max-width: min(82%, 70%);
     background: var(--accent);
@@ -147,27 +159,28 @@
     border-radius: 18px 18px 6px 18px;
   }
   .interpretation {
-    margin: 0 0 9px;
-    padding: 9px 12px;
+    margin: 0 0 12px;
+    padding: 11px 14px;
     border: 1px solid var(--line);
     border-left: 3px solid #111827;
     border-radius: 8px;
     background: var(--soft);
     color: #374151;
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 13.5px;
+    line-height: 1.65;
   }
   .sources {
-    margin: 12px 0 0;
-    padding: 12px 14px;
+    margin: 14px 0 0;
+    padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--soft);
-    font-size: 13px;
+    font-size: 13.5px;
+    line-height: 1.6;
   }
   .sources strong {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     color: #374151;
   }
   .sources ol {
@@ -175,7 +188,7 @@
     padding-left: 1.2em;
   }
   .sources li {
-    margin: 4px 0;
+    margin: 7px 0;
   }
   .sources a {
     color: #1d4ed8;
@@ -183,10 +196,20 @@
     word-break: break-all;
   }
   .sources a:hover { text-decoration: underline; }
+  .no-evidence {
+    margin: 12px 0 0;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #f6f7f9;
+    color: #4b5563;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
   .meta {
-    margin-top: 10px;
+    margin-top: 12px;
     color: #6b7280;
-    font-size: 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
   }
   .typing .bubble {
     display: flex;
@@ -301,6 +324,9 @@
     .brand-sub { display: none; }
     .chat { padding: 20px 14px 14px; }
     .user .bubble { max-width: 88%; }
+    .assistant .bubble { padding: 13px 15px; font-size: 15px; line-height: 1.75; }
+    .interpretation { padding: 10px 12px; font-size: 13px; }
+    .sources { padding: 12px 13px; font-size: 13px; }
     .composer { padding: 10px 12px 12px; }
     .hint, .footer { padding: 0 14px 14px; }
   }
@@ -365,6 +391,60 @@
       return new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
     }
 
+    const CONTEXT_MARKER = '(?:첫째|둘째|셋째|넷째|다만|반면|이와 달리|※|정리하면|요약하면|참고로)';
+    const MAX_PARAGRAPH = 320;
+    const MIN_PARAGRAPH = 120;
+
+    function splitSentences(text) {
+      return text.split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean);
+    }
+
+    function splitLongPart(part) {
+      const sentences = splitSentences(part);
+      if (sentences.length < 2) return [part];
+
+      const paragraphs = [];
+      let current = '';
+      sentences.forEach((sentence) => {
+        if (!current) {
+          current = sentence;
+        } else if (current.length + sentence.length + 1 > MAX_PARAGRAPH && current.length >= MIN_PARAGRAPH) {
+          paragraphs.push(current);
+          current = sentence;
+        } else {
+          current += ` ${sentence}`;
+        }
+      });
+      if (current) paragraphs.push(current);
+      return paragraphs;
+    }
+
+    function appendAnswer(bubble, text) {
+      const blocks = text
+        .replace(/\r/g, '')
+        .split(/\n+/)
+        .map((block) => block.trim())
+        .filter(Boolean);
+      const markerPattern = new RegExp(`(?<=[.!?])\\s+(?=${CONTEXT_MARKER}[,)]?\\s)`, 'g');
+      const paragraphs = [];
+
+      blocks.forEach((block) => {
+        block.split(markerPattern).forEach((part) => {
+          const trimmed = part.trim();
+          if (trimmed) paragraphs.push(...splitLongPart(trimmed));
+        });
+      });
+
+      const unique = paragraphs.filter((part, index) => part && part !== paragraphs[index - 1]);
+      const fragment = document.createDocumentFragment();
+      unique.forEach((part) => {
+        const p = document.createElement('p');
+        p.textContent = part;
+        fragment.append(p);
+      });
+      bubble.append(fragment);
+    }
+
     function addUser(text) {
       const row = document.createElement('div');
       row.className = 'msg user';
@@ -401,7 +481,7 @@
 
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
-      bubble.textContent = data.answer || '답변을 만들지 못했어요.';
+      appendAnswer(bubble, data.answer || '답변을 만들지 못했어요.');
       content.append(bubble);
 
       if (data.matched && data.matched.length) {
@@ -416,12 +496,17 @@
           link.href = post.permalink;
           link.target = '_blank';
           link.rel = 'noopener';
-          link.textContent = (index + 1) + '. ' + post.id + (post.posted_date ? ' · ' + post.posted_date : '');
+          link.textContent = post.id + (post.posted_date ? ' · ' + post.posted_date : '');
           item.append(link);
           list.append(item);
         });
         sources.append(strong, list);
         content.append(sources);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'no-evidence';
+        note.textContent = '근거 게시물을 찾지 못했어요.';
+        content.append(note);
       }
 
       const meta = document.createElement('div');

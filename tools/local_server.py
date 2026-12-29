@@ -21,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from api.ask import answer_question
+from api.ask import answer_question, build_summary_prompt, select_summary_posts
 
 KST = ZoneInfo("Asia/Seoul")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,6 @@ ENV_PATH = os.path.join(PROJECT_ROOT, ".env")
 COLLECTION_HOURS = (8, 11, 14, 17, 20, 23)
 MODEL_ID = "solar-mini-4-5"
 UPSTAGE_URL = "https://api.upstage.ai/v1/chat/completions"
-MAX_POSTS_PER_SUMMARY = 20
 
 
 def load_env():
@@ -116,27 +115,6 @@ def relative_label(moment, now=None):
     return f"{seconds // 86400}일 전"
 
 
-def build_prompt(date_text, posts):
-    lines = [
-        f"다음은 {date_text}(KST)에 Threads에 업로드된 게시물 {len(posts)}건이야.",
-        "각 게시물의 텍스트와 링크만 사용해 한국어로 요약해줘.",
-        "원문에 없는 내용은 추측하지 말고, 확인되지 않은 부분은 '확인되지 않음'이라고 표시해.",
-        "",
-        "출력 형식:",
-        "1) 전체 요약: 3문장 이내",
-        "2) 게시물별 요약: 게시물마다 한 줄",
-        "3) 핵심 포인트: 3개",
-        "4) 태그: 3개 이내",
-        "5) 근거 링크: 게시물 링크",
-        "",
-    ]
-    for index, post in enumerate(posts, start=1):
-        lines.append(f"[{index}] {post.get('text', '')}")
-        lines.append(f"링크: {post.get('permalink', '')}")
-        lines.append("")
-    return "\n".join(lines)
-
-
 def call_solar(prompt):
     api_key = ENV.get("UPSTAGE_API_KEY", "")
     if not api_key:
@@ -173,8 +151,10 @@ def summarize_date(date_text):
         return False, {"ok": False, "error": "날짜는 YYYY-MM-DD 형식으로 보내줘."}, None
 
     data = load_posts()
-    posts = [post for post in data.get("posts", []) if post.get("posted_date") == date_text]
-    posts = posts[-MAX_POSTS_PER_SUMMARY:]
+    daily_posts = [post for post in data.get("posts", []) if post.get("posted_date") == date_text]
+    posts = select_summary_posts(date_text, daily_posts)
+    if daily_posts and not posts:
+        return False, {"ok": False, "error": "첫 게시물이 입력 길이 제한을 넘어 요약할 수 없어요."}, None
 
     if not posts:
         return True, {
@@ -188,7 +168,9 @@ def summarize_date(date_text):
         }, None
 
     try:
-        summary = call_solar(build_prompt(date_text, posts))
+        summary = call_solar(build_summary_prompt(date_text, posts))
+        if len(posts) < len(daily_posts):
+            summary = f"전체 {len(daily_posts)}건 중 앞 {len(posts)}건만 요약했어요.\n\n{summary}"
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:300]
         return False, {
@@ -243,6 +225,45 @@ def collect_once(since=None, until=None):
     base = ENV.get("THREADS_BASE_URL", "https://graph.threads.net").rstrip("/")
     version = ENV.get("THREADS_API_VERSION", "v1.0")
     user_id = ENV.get("THREADS_USER_ID", "").strip() or "me"
+
+    me_url = f"{base}/{version}/me"
+    me_request = urllib.request.Request(
+        f"{me_url}?fields=id,username",
+        headers={"Authorization": f"Bearer {ENV.get('THREADS_ACCESS_TOKEN', '')}"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(me_request, timeout=30) as response:
+            me = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[:300]
+        state.update(
+            last_run_at=now.isoformat(timespec="seconds"),
+            last_status="error",
+            last_error=f"HTTP {error.code}: {detail}",
+        )
+        save_state(state)
+        return False, f"토큰 계정을 확인하지 못했어요(HTTP {error.code}). 상세: {detail}"
+    except Exception as error:
+        state.update(
+            last_run_at=now.isoformat(timespec="seconds"),
+            last_status="error",
+            last_error=str(error),
+        )
+        save_state(state)
+        return False, f"토큰 계정을 확인하지 못했어요: {error}"
+
+    target = ENV.get("THREADS_TARGET_USERNAME", "").strip()
+    username = str(me.get("username", ""))
+    if target and username != target:
+        state.update(
+            last_run_at=now.isoformat(timespec="seconds"),
+            last_status="error",
+            last_error=f"token account {username} != target {target}",
+        )
+        save_state(state)
+        return False, f"토큰 계정({username})이 수집 대상({target})과 달라요. 대상 계정의 토큰/사용자 ID를 확인하세요."
+
     url = f"{base}/{version}/{user_id}/threads"
     query = urllib.parse.urlencode(
         {

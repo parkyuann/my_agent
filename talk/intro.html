@@ -31,6 +31,25 @@
   }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 28px 44px; }
 
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 0;
+  }
+  .top-button {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .top-button:hover { border-color: #fff; color: var(--accent); }
+
   .hero {
     background: linear-gradient(140deg, #16294a 0%, #1b4f9c 100%);
     color: #fff;
@@ -79,43 +98,31 @@
     font-size: 14.5px;
   }
 
-  .flow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 22px 0 0;
-    font-size: 14px;
-    font-weight: 700;
+  .roadmap-title {
+    margin: 28px 0 0;
+    color: var(--ink);
+    font-size: 20px;
+    letter-spacing: -.01em;
   }
-  .flow span {
-    padding: 9px 14px;
-    border: 1px solid #c9d8e8;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: #173a6b;
-  }
-  .flow b { color: var(--muted); font-weight: 700; }
-
-  .timeline {
+  .goals {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
-    margin: 22px 0 0;
+    margin: 14px 0 0;
   }
-  .timeline div {
+  .goals div {
     padding: 16px 18px;
     border: 1px solid var(--line);
     border-radius: 16px;
     background: rgba(255, 255, 255, .92);
   }
-  .timeline strong {
+  .goals strong {
     display: block;
     margin: 0 0 4px;
     color: var(--accent);
     font-size: 13px;
   }
-  .timeline span { font-size: 14px; font-weight: 700; }
+  .goals span { font-size: 14px; font-weight: 700; }
 
   .rule {
     margin: 26px 0 0;
@@ -123,10 +130,25 @@
     border-top: 1px solid var(--line);
   }
 
+  .eval { margin-top: 22px; }
+  .eval h3 { margin: 22px 0 0; font-size: 16px; letter-spacing: -.01em; }
+  .eval-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12.5px; }
+  .eval-table th, .eval-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .eval-table thead th { background: var(--accent-soft); font-size: 12px; font-weight: 800; }
+  .eval-table tbody tr:nth-child(even) { background: #f8fafc; }
+  .eval-table .num { text-align: right; white-space: nowrap; }
+  .eval-table .pass { color: #1b6b3a; font-weight: 700; }
+  .eval-table .partial { color: #8a5a00; font-weight: 700; }
+  .eval-table .fail { color: #a33; font-weight: 700; }
+  .eval-limits { margin: 10px 0 0; padding-left: 18px; color: #3b4855; font-size: 13.5px; }
+  .eval-limits li { margin: 0 0 6px; }
+
   @media (max-width: 850px) {
     .wrap { padding: 24px 18px 32px; }
     .hero { padding: 30px 24px 32px; }
-    .grid, .timeline { grid-template-columns: 1fr; }
+    .grid, .goals { grid-template-columns: 1fr; }
+    .eval-table { font-size: 11.5px; }
+    .eval-table th, .eval-table td { padding: 6px 7px; }
   }
 </style>
 </head>
@@ -134,6 +156,10 @@
 <div class="wrap">
   <header class="hero">
     <h1>Threads의 AI 정보 요약 서비스</h1>
+    <div class="top-actions">
+      <a class="top-button" href="/summary.html">날짜별 요약 →</a>
+      <a class="top-button" href="/ask.html">대화하기 →</a>
+    </div>
   </header>
 
   <div class="grid">
@@ -149,25 +175,81 @@
     </section>
     <section class="card">
       <span class="label">Scope</span>
-      <h2>choi.openai의 AI 관련 수집 3건</h2>
-      <p>현재 데이터는 2026-12-27 수집 3건이에요. 자동 수집은 후순위로 두고, 질문·답변 화면과 검증에 집중해요.</p>
+      <h2>choi.openai의 2026-12-27~29 수집 21건</h2>
+      <p>28·29 새 글 18건(12-29 12건, 12-28 6건)을 공개 게시물 페이지와 로그인 브라우저 세션으로 확인해 데이터와 화면에 반영했어요. 자동 수집은 토큰 계정 불일치로 아직 수동 수집이고, 근거가 없으면 억지로 붙이지 않고 안내해요.</p>
     </section>
   </div>
 
-  <div class="flow" aria-label="처리 흐름">
-    <span>사용자 질문</span><b>→</b>
-    <span>게시물 검색</span><b>→</b>
-    <span>Solar Mini 4.5 해석</span><b>→</b>
-    <span>근거와 함께 답변</span>
-  </div>
-
-  <div class="timeline" aria-label="발표 구성">
-    <div><strong>0:00–1:00</strong><span>과제 소개 (이 화면)</span></div>
-    <div><strong>1:00–4:00</strong><span>앱 실행 3분: 새 입력 1건 → 결과 화면</span></div>
-    <div><strong>4:00–5:00</strong><span>검증 결과와 로드맵 (talk/roadmap.html)</span></div>
+  <h2 class="roadmap-title">Roadmap</h2>
+  <div class="goals" aria-label="향후 목표">
+    <div><strong>1주일 후</strong><span>자동 수집 토큰 계정 문제 해결 + 청킹 크기별 검색 품질(Precision/Recall)·지연 비교로 최적 단위 산출</span></div>
+    <div><strong>1달 후</strong><span>자동 수집 1개 계정 안정화 + 지정 키워드 수집 설계/파일럿</span></div>
+    <div><strong>3달 후</strong><span>오픈소스 공개(문서 포함) + 사용자별 키워드/팔로잉 계정 수집 지원</span></div>
   </div>
 
   <hr class="rule">
+
+  <section class="card eval">
+    <span class="label">Evaluation</span>
+    <h2>질문 답변 평가 결과 · 20문항</h2>
+    <p>2026-12-29에 api/ask.py 기준으로 21건 중 20문항을 1회씩 실행해 응답과 지연을 기록하고, 답변 내용과 근거 ID를 사람이 확인했어요. 형식과 지연은 자동 집계, 정답성·근거 적중은 수동 판정이에요.</p>
+
+    <table class="eval-table">
+      <thead>
+        <tr><th scope="col">지표</th><th scope="col">결과</th><th scope="col">비고</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">JSON 형식 준수</th><td class="num">20/20</td><td>모든 응답이 JSON으로 파싱됐어요.</td></tr>
+        <tr><th scope="row">답변 내용</th><td class="num">완전 8 · 부분 5 · 부분 근거 정확 2 · 오답 3</td><td>거절 정확 2건은 별도 행이에요.</td></tr>
+        <tr><th scope="row">거절</th><td class="num">정확 2/2</td><td>없는 질문 2건 모두 정확했어요. 오답 거절은 3건(q07·q12·q20)이에요.</td></tr>
+        <tr><th scope="row">근거 링크 전달(유효·충분)</th><td class="num">11/20</td><td>인덱스만 쓰거나 다른 글을 지목한 7건, 일부 누락 2건이에요.</td></tr>
+        <tr><th scope="row">지연</th><td class="num">평균 1.11초</td><td>p50 1.08초 · p95 1.52초 · 최대 2.07초</td></tr>
+      </tbody>
+    </table>
+
+    <h3>문항별 결과</h3>
+    <table class="eval-table">
+      <thead>
+        <tr><th scope="col">문항</th><th scope="col">질문 요약</th><th scope="col">결과</th><th scope="col">근거·메모</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">q01</th><td>MAGI-2 파라미터 규모</td><td><span class="pass">완전 정답</span></td><td>근거 ID 일치, 1.36초</td></tr>
+        <tr><th scope="row">q02</th><td>X코드 없이 iOS 앱 개발</td><td><span class="pass">완전 정답</span></td><td>근거 ID 일치, 1.09초</td></tr>
+        <tr><th scope="row">q03</th><td>힌튼의 AI 비유</td><td><span class="pass">완전 정답</span></td><td>근거 ID 일치, 0.75초</td></tr>
+        <tr><th scope="row">q04</th><td>DeepMind 암호 해독 제한</td><td><span class="pass">완전 정답</span></td><td>근거 ID 일치, 0.57초</td></tr>
+        <tr><th scope="row">q05</th><td>Claude 앱 검사·앤트로픽 대응</td><td><span class="pass">완전 정답(내용)</span></td><td>내용이 9번 글과 맞지만 11번을 근거로 지목, 1.04초</td></tr>
+        <tr><th scope="row">q06</th><td>의심 논문 14,555편</td><td><span class="partial">부분 정답</span></td><td>수치는 맞지만 30일/누적 구분이 부정확, 인덱스 10이라 링크 없음, 1.05초</td></tr>
+        <tr><th scope="row">q07</th><td>12/27 Grok 56.8·차이</td><td><span class="fail">오답</span></td><td>날짜 미인식으로 20건만 사용, 21번 누락, 인덱스 19·20, 1.52초</td></tr>
+        <tr><th scope="row">q08</th><td>xQc 33개·도구</td><td><span class="pass">완전 정답</span></td><td>근거 ID 일치, 0.63초</td></tr>
+        <tr><th scope="row">q09</th><td>12/28 논문 재검증 수치</td><td><span class="partial">부분 정답</span></td><td>14번을 골랐지만 요약에 있는 수치 부재를 잘못 말함, 1.25초</td></tr>
+        <tr><th scope="row">q10</th><td>12/29 Starlink 조건</td><td><span class="pass">완전 정답(내용)</span></td><td>내용이 6번 글과 맞지만 5번을 근거로 지목, 1.03초</td></tr>
+        <tr><th scope="row">q11</th><td>12/28 슐레이만 진단·해법</td><td><span class="partial">부분 정답</span></td><td>핵심 맞지만 5~20년 등 세부 누락, 0.86초</td></tr>
+        <tr><th scope="row">q12</th><td>12/27 Claude 가격</td><td><span class="fail">오답</span></td><td>요약의 무료 기본·낮은 가격을 놓침, 1.10초</td></tr>
+        <tr><th scope="row">q13</th><td>힌튼 두 글 비교</td><td><span class="pass">완전 정답(내용)</span></td><td>비교는 맞지만 인덱스 4·5라 링크 없음, 1.44초</td></tr>
+        <tr><th scope="row">q14</th><td>논문 편수·의학/생물 비율</td><td><span class="partial">부분 정답</span></td><td>14,555만 제시하고 37·24 누락, 근거도 10번만 포함, 0.65초</td></tr>
+        <tr><th scope="row">q15</th><td>12/27 Grok 두 글 차이</td><td><span class="partial">부분 정답</span></td><td>19·20 비교, 21번 벤치마크 누락, 1.28초</td></tr>
+        <tr><th scope="row">q16</th><td>12/28 새 AI 모델?</td><td><span class="pass">거절 정확</span></td><td>근거 없음, 1.37초</td></tr>
+        <tr><th scope="row">q17</th><td>Apple 신형 AI 칩?</td><td><span class="pass">거절 정확</span></td><td>근거 없음, 0.98초</td></tr>
+        <tr><th scope="row">q18</th><td>MAGI-2 vs GPT-6.3</td><td><span class="pass">부분 근거·정확</span></td><td>MAGI-2 맞음, GPT-6.3 미확인 명시, 인덱스 1·11 링크 없음, 1.10초</td></tr>
+        <tr><th scope="row">q19</th><td>xQc 33개 중 어떤 게임?</td><td><span class="pass">부분 근거·정확</span></td><td>33개만 확인, 이름 없음 명시, 1.08초</td></tr>
+        <tr><th scope="row">q20</th><td>Grok 56.8(날짜 미지정)</td><td><span class="fail">오답</span></td><td>20건 상한으로 21번 누락, 인덱스 19·20, 2.07초</td></tr>
+      </tbody>
+    </table>
+
+    <h3>한계와 평가하지 못한 항목</h3>
+    <ul class="eval-limits">
+      <li>평가 범위는 수동 수집 21건(2026-12-27~29)이에요. 실제 Threads 전체나 다른 계정·키워드로 일반화하지 못해요.</li>
+      <li>"없는 질문"은 수집 데이터 기준으로 만들었어요. 실제 서비스에 없는 글인지 전수 확인한 건 아니라서, 수집 누락이 있으면 거절이 정답처럼 계산될 수 있어요.</li>
+      <li>정답성은 응답 전문을 사람이 읽고 판정했어요. LLM 자동 채점이나 이중 라벨은 쓰지 않았어요.</li>
+      <li>토큰 사용량·비용은 API 응답에 사용량 정보가 없어 측정하지 않았어요.</li>
+      <li>문항당 1회만 실행해 재현성과 일관성은 측정하지 않았어요.</li>
+      <li>주장별 문장 인용과 충실성은 출력 스키마에 문장별 인용이 없어 측정하지 못했어요.</li>
+      <li>검색의 Precision/Recall은 검색 단계가 없어 별도로 측정하지 않았고, 근거 ID 적중률로 대체했어요.</li>
+      <li>q07·q15·q20의 실패는 날짜 미인식과 20건 상한이 겹쳐 보이지만, 원인을 분리한 통제 실험은 하지 않았어요.</li>
+      <li>UI 링크 클릭과 모바일 표시 같은 브라우저 E2E는 확인하지 않았고, API 응답 기준으로 평가했어요.</li>
+      <li>20문항은 표본이 작아 통계적 일반화는 어려워요.</li>
+    </ul>
+  </section>
 </div>
 </body>
 </html>

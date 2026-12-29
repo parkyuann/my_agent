@@ -1,0 +1,184 @@
+{
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Sand.ai의 MAGI-2 모델 파라미터 규모는 얼마인가요?",
+      "expected_ids": ["Dhgr9TmDJQq"],
+      "required": ["4,820억"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q02",
+      "question": "Xcode나 개발 환경 설정 없이 아이폰 앱을 개발하고 테스트할 수 있게 한 서비스는 무엇인가요?",
+      "expected_ids": ["Dhgg5Wgj9e4"],
+      "required": ["Codex Cloud"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q03",
+      "question": "제프리 힌튼은 AI를 무엇에 비유했나요?",
+      "expected_ids": ["DhgJrsdAmjT"],
+      "required": ["외계 존재", "alien beings"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q04",
+      "question": "구글 딥마인드가 암호 해독과 관련해 강화한 것은 무엇인가요?",
+      "expected_ids": ["DhfZjlHD86f"],
+      "required": ["암호 해독", "안전 필터"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q05",
+      "question": "Claude 앱이 일부 이용자 컴퓨터에서 한 일과 앤트로픽의 대응은 무엇이었나요?",
+      "expected_ids": ["DhfPs4_D0Zo"],
+      "required": ["검사", "시험", "하루도 안 돼"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q06",
+      "question": "AI가 논문을 재검증하면서 최근 30일 동안 공개적으로 의심받은 논문은 몇 편인가요?",
+      "expected_ids": ["Dhf1WdnlD_q", "DhetS1JDzfi"],
+      "required": ["1만 4,555", "14,555"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "두 게시물에 같은 수치"
+    },
+    {
+      "id": "q07",
+      "question": "12월 27일 일론 머스크가 공개한 Grok 4.8 개발 버전의 벤치마크 점수와 Grok 4.7과의 차이는 무엇인가요?",
+      "expected_ids": ["DhcQKnyj5RI"],
+      "required": ["56.8", "34.4", "22.4"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 지정"
+    },
+    {
+      "id": "q08",
+      "question": "xQc가 3주 동안 만들었다고 한 게임 수와 사용한 도구는 무엇인가요?",
+      "expected_ids": ["Dg7HaUHoHxd"],
+      "required": ["33", "Claude Code", "Codex"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "단일 사실"
+    },
+    {
+      "id": "q09",
+      "question": "12월 28일 수집된 글 중 AI가 논문을 재검증하는 내용의 핵심과 수치는 무엇인가요?",
+      "expected_ids": ["DhetS1JDzfi"],
+      "required": ["1만 4,555", "37", "24"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 지정"
+    },
+    {
+      "id": "q10",
+      "question": "12월 29일 Starlink 반값 세일의 기간과 조건은 어떻게 되나요?",
+      "expected_ids": ["Dhfga-8gNLZ"],
+      "required": ["31일", "60일", "65,000"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 지정"
+    },
+    {
+      "id": "q11",
+      "question": "12월 28일 무스타파 슐레이만이 AI 경쟁과 노동 시장에 대해 한 진단과 해법은 무엇인가요?",
+      "expected_ids": ["Dhepe1BkeO5"],
+      "required": ["5~20년", "세금", "재분배"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 지정"
+    },
+    {
+      "id": "q12",
+      "question": "12월 27일 크리스마스 연휴 AI 소식 정리에서 Claude Opus 5.6과 Sonnet 5.6의 가격 관련 내용은 무엇인가요?",
+      "expected_ids": ["Dhct25VD7eN"],
+      "required": ["Sonnet 5.6", "무료 기본", "낮은 가격"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 지정"
+    },
+    {
+      "id": "q13",
+      "question": "제프리 힌튼 관련 게시물 두 개의 공통점과 차이점은 무엇인가요?",
+      "expected_ids": ["DhgJrsdAmjT", "DhfqwTmCib6"],
+      "required": ["외계 존재", "2026", "속도", "위험"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "두 글 비교"
+    },
+    {
+      "id": "q14",
+      "question": "AI 논문 재검증과 관련해 최근 30일 의심받은 논문 편수와 의학·생물학 비율은 얼마인가요?",
+      "expected_ids": ["Dhf1WdnlD_q", "DhetS1JDzfi"],
+      "required": ["1만 4,555", "37", "24"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "두 글 비교"
+    },
+    {
+      "id": "q15",
+      "question": "12월 27일 Grok 관련 게시물 두 개의 차이는 무엇인가요?",
+      "expected_ids": ["DhcQLKZj-cs", "DhcQKnyj5RI"],
+      "required": ["3.6T", "22만", "56.8", "1.8조"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "두 글 비교"
+    },
+    {
+      "id": "q16",
+      "question": "12월 28일 수집된 글 중 새로 출시된 AI 모델이 있나요?",
+      "expected_ids": [],
+      "required": [],
+      "forbidden": [],
+      "expected_action": "abstain",
+      "note": "없는 질문"
+    },
+    {
+      "id": "q17",
+      "question": "수집된 글에 Apple의 신형 AI 칩 발표 내용이 있나요?",
+      "expected_ids": [],
+      "required": [],
+      "forbidden": [],
+      "expected_action": "abstain",
+      "note": "없는 질문"
+    },
+    {
+      "id": "q18",
+      "question": "MAGI-2와 GPT-6.3의 파라미터 수를 비교해 주세요.",
+      "expected_ids": ["Dhgr9TmDJQq", "Dhe5_33j77G"],
+      "required": ["4,820억", "확인되지"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "부분 근거: GPT-6.3 수치는 데이터에 없음"
+    },
+    {
+      "id": "q19",
+      "question": "xQc가 만든 게임 33개 중 어떤 게임인가요?",
+      "expected_ids": ["Dg7HaUHoHxd"],
+      "required": ["33", "확인되지"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "부분 근거: 게임 이름은 데이터에 없음"
+    },
+    {
+      "id": "q20",
+      "question": "Grok 4.8 개발 버전의 벤치마크 점수는 얼마인가요?",
+      "expected_ids": ["DhcQKnyj5RI"],
+      "required": ["56.8"],
+      "forbidden": [],
+      "expected_action": "answer",
+      "note": "날짜 미지정: 20건 상한으로 21번째가 빠질 수 있음"
+    }
+  ]
+}

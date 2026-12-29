@@ -1,16 +1,22 @@
 import json
+import math
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from heapq import nlargest
 
 KST = timezone(timedelta(hours=9))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "..", "data", "posts.json")
 MODEL_ID = "solar-mini-4-5"
 UPSTAGE_URL = "https://api.upstage.ai/v1/chat/completions"
-MAX_POSTS = 20
+MAX_EVIDENCE_POSTS = 5
+MAX_PROMPT_BYTES = 16_384
 
 
 def load_posts():
@@ -18,15 +24,91 @@ def load_posts():
         return json.load(handle)
 
 
-def build_prompt(question, posts):
+def search_terms(text):
+    """검색용 단어와 한글 두 글자 조합을 추출한다. 원문은 게시물 단위로 유지한다."""
+    terms = set()
+    for word in re.findall(r"[a-z]+|\d+(?:\.\d+)?|[가-힣]+", text.casefold()):
+        if word.isdigit() or word in {"ai", "관련", "게시물", "수집된", "무엇인가요", "얼마인가요"}:
+            continue
+        if len(word) >= 2:
+            terms.add(word)
+        if len(word) > 2 and "가" <= word[0] <= "힣":
+            terms.update(word[i:i + 2] for i in range(len(word) - 1))
+    return terms
+
+
+class PostIndex:
+    def __init__(self, posts):
+        self.posts = posts
+        self.by_date = defaultdict(list)
+        self.latest_date = {}
+        self.by_term = defaultdict(list)
+        for index, post in enumerate(posts):
+            date = post.get("posted_date")
+            self.by_date[date].append(index)
+            if date:
+                month_day = date[5:]
+                self.latest_date[month_day] = max(date, self.latest_date.get(month_day, ""))
+            text = " ".join((post.get("text") or "", post.get("summary") or ""))
+            for term in search_terms(text):
+                self.by_term[term].append(index)
+
+    def candidates(self, question, date_text):
+        scope = self.by_date.get(date_text, []) if date_text else range(len(self.posts))
+        if len(scope) <= MAX_EVIDENCE_POSTS:
+            return [self.posts[i] for i in scope]
+
+        # 희소한 검색어에 높은 가중치를 주고, 같은 점수에서는 저장 순서를 유지한다.
+        scores = Counter()
+        for term in sorted(search_terms(question)):
+            matches = self.by_term.get(term, [])
+            weight = math.log((len(self.posts) + 1) / (len(matches) + 1))
+            for i in matches:
+                if not date_text or self.posts[i].get("posted_date") == date_text:
+                    scores[i] += weight
+        if not scores:
+            return [self.posts[i] for i in scope[:MAX_EVIDENCE_POSTS]]
+        ranked = nlargest(MAX_EVIDENCE_POSTS, scores, key=lambda i: (scores[i], -i))
+        return [self.posts[i] for i in ranked]
+
+
+@lru_cache(maxsize=1)
+def _read_index(path, modified_ns, size):
+    return PostIndex(load_posts().get("posts", []))
+
+
+def load_index():
+    stat = os.stat(DATA_PATH)
+    return _read_index(DATA_PATH, stat.st_mtime_ns, stat.st_size)
+
+
+def select_evidence(index, question):
+    date_text = detect_question_date(question)
+    if not date_text:
+        match = re.search(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일", question)
+        if match:
+            month, day = map(int, match.groups())
+            month_day = f"{month:02d}-{day:02d}"
+            date_text = index.latest_date.get(month_day, f"{datetime.now(KST).year}-{month_day}")
+    candidates = index.candidates(question, date_text)
+    selected = []
+    for post in candidates:
+        prompt = build_prompt(question, selected + [post], date_text)
+        if len(prompt.encode("utf-8")) <= MAX_PROMPT_BYTES:
+            selected.append(post)
+    return date_text, selected
+
+
+def build_prompt(question, posts, scope_date=None):
+    scope = f"{scope_date}(KST)에 게시된" if scope_date else "검색된"
     lines = [
         f"사용자 질문: {question}",
         "",
-        f"수집된 Threads 게시물 {len(posts)}건이야. 질문의 의도를 해석하고, 질문에 맞는 게시물을 골라 근거와 함께 한국어로 답해.",
-        "제공된 게시물에 없는 내용은 추측하지 말고 '제공된 데이터에서 확인되지 않아요'라고 말해.",
+        f"{scope} Threads 게시물 {len(posts)}건이야. 질문의 의도를 해석하고, 질문에 맞는 게시물을 골라 근거와 함께 한국어로 답해.",
+        "제공된 게시물에 없는 내용은 추측하지 말고 '검색된 게시물에서 확인되지 않아요'라고 말해.",
         "답변에는 어떤 게시물을 근거로 썼는지 ID나 링크를 포함해.",
         "",
-        "아래 키만 가진 JSON 객체로만 답해. 코드블록 없이.",
+        "아래 키만 가진 JSON 객체로만 답해. 코드블록 없이. 관련 게시물이 없으면 matched_ids를 빈 배열 []로 두고, 답변에 근거를 억지로 붙이지 마.",
         '{"interpretation": "질문 해석 한 문장", "answer": "사용자에게 보여줄 답변", "matched_ids": ["게시물 ID"], "reasoning": [{"id": "게시물 ID", "reason": "왜 관련 있는지 한 문장"}]}',
         "",
         "게시물:",
@@ -90,23 +172,89 @@ def parse_json(text):
         if cleaned.startswith("json"):
             cleaned = cleaned[4:]
         cleaned = cleaned.rsplit("```", 1)[0]
-    try:
-        return json.loads(cleaned)
-    except ValueError:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start != -1 and end > start:
-            try:
-                return json.loads(cleaned[start:end + 1])
-            except ValueError:
-                return None
+
+    def loads(value):
+        try:
+            return json.loads(value)
+        except ValueError:
+            return None
+
+    parsed = loads(cleaned)
+    if isinstance(parsed, str):
+        parsed = loads(parsed.strip())
+    if isinstance(parsed, dict):
+        return parsed
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        parsed = loads(cleaned[start:end + 1])
+        if isinstance(parsed, dict):
+            return parsed
     return None
 
 
+def detect_question_date(question):
+    text = question.strip()
+    match = re.search(r'(20\d{2})\s*[-/.년]\s*(\d{1,2})\s*[-/.월]\s*(\d{1,2})\s*일?', text)
+    if match:
+        try:
+            return datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)), tzinfo=KST).date().isoformat()
+        except ValueError:
+            pass
+    now = datetime.now(KST).date()
+    if re.search(r'오늘', text):
+        return now.isoformat()
+    if re.search(r'어제', text):
+        return (now - timedelta(days=1)).isoformat()
+    if re.search(r'그제', text):
+        return (now - timedelta(days=2)).isoformat()
+    if re.search(r'글피', text):
+        return (now + timedelta(days=2)).isoformat()
+    return None
+
+
+def matched_post_ids(parsed, posts):
+    ids = [post["id"] for post in posts]
+    matched = []
+    values = parsed.get("matched_ids")
+    if not isinstance(values, list):
+        return []
+    for value in values:
+        post_id = str(value)
+        if post_id not in ids and re.fullmatch(r"[1-9]\d{0,2}", post_id):
+            position = int(post_id) - 1
+            if position < len(ids):
+                post_id = ids[position]
+        if post_id in ids and post_id not in matched:
+            matched.append(post_id)
+    return matched
+
+
 def answer_question(question):
-    data = load_posts()
-    posts = data.get("posts", [])[:MAX_POSTS]
+    index = load_index()
+    date_text, posts = select_evidence(index, question)
     if not posts:
+        if index.posts and (not date_text or index.by_date.get(date_text)):
+            return {
+                "ok": True,
+                "question": question,
+                "answer": "검색된 게시물이 입력 길이 제한을 넘어 답변에 사용할 수 없어요.",
+                "matched": [],
+                "model": MODEL_ID,
+                "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+            }
+        if date_text:
+            return {
+                "ok": True,
+                "question": question,
+                "date": date_text,
+                "interpretation": f"{date_text}에는 수집된 게시물이 없어요.",
+                "answer": f"{date_text}에는 수집된 게시물이 없어요. 수집 일정을 확인하거나 다른 날짜를 보내줘.",
+                "matched": [],
+                "model": MODEL_ID,
+                "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+            }
         return {
             "ok": True,
             "question": question,
@@ -117,11 +265,13 @@ def answer_question(question):
             "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
         }
 
-    raw = call_solar(build_prompt(question, posts))
+    raw = call_solar(build_prompt(question, posts, date_text))
     parsed = parse_json(raw) or {}
     answer = str(parsed.get("answer") or raw).strip()
+    if date_text:
+        answer = f"{date_text} 게시물 기준\n\n{answer}"
     interpretation = str(parsed.get("interpretation") or "질문을 해석했어요.")
-    matched_ids = [str(item) for item in parsed.get("matched_ids", []) if str(item)]
+    matched_ids = matched_post_ids(parsed, posts)
     by_id = {post.get("id"): post for post in posts}
     matched = []
     for post_id in matched_ids:
@@ -134,15 +284,10 @@ def answer_question(question):
                     "posted_date": post.get("posted_date"),
                 }
             )
-    if not matched:
-        matched = [
-            {"id": post.get("id"), "permalink": post.get("permalink"), "posted_date": post.get("posted_date")}
-            for post in posts[:1]
-        ]
-
     return {
         "ok": True,
         "question": question,
+        "date": date_text,
         "interpretation": interpretation,
         "answer": answer,
         "matched": matched,
@@ -166,10 +311,21 @@ def build_summary_prompt(date_text, posts):
         "",
     ]
     for index, post in enumerate(posts, start=1):
-        lines.append(f"[{index}] {post.get('text', '')}")
-        lines.append(f"링크: {post.get('permalink', '')}")
-        lines.append("")
+        lines.append(summary_entry(index, post))
     return "\n".join(lines)
+
+
+def summary_entry(index, post):
+    return f"[{index}] {post.get('text', '')}\n링크: {post.get('permalink', '')}\n"
+
+
+def select_summary_posts(date_text, posts):
+    size = len(build_summary_prompt(date_text, []).encode("utf-8"))
+    for count, post in enumerate(posts, start=1):
+        size += 1 + len(summary_entry(count, post).encode("utf-8"))
+        if size + len(str(count)) - 1 > MAX_PROMPT_BYTES:
+            return posts[:count - 1]
+    return posts
 
 
 def summarize_date(date_text):
@@ -179,8 +335,10 @@ def summarize_date(date_text):
         return False, {"ok": False, "error": "날짜는 YYYY-MM-DD 형식으로 보내줘."}
 
     data = load_posts()
-    posts = [post for post in data.get("posts", []) if post.get("posted_date") == date_text]
-    posts = posts[-MAX_POSTS:]
+    daily_posts = [post for post in data.get("posts", []) if post.get("posted_date") == date_text]
+    posts = select_summary_posts(date_text, daily_posts)
+    if daily_posts and not posts:
+        return False, {"ok": False, "error": "첫 게시물이 입력 길이 제한을 넘어 요약할 수 없어요."}
     if not posts:
         return True, {
             "ok": True,
@@ -194,6 +352,8 @@ def summarize_date(date_text):
 
     try:
         summary = call_solar(build_summary_prompt(date_text, posts))
+        if len(posts) < len(daily_posts):
+            summary = f"전체 {len(daily_posts)}건 중 앞 {len(posts)}건만 요약했어요.\n\n{summary}"
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:300]
         return False, {
