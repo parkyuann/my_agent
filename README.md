@@ -34,36 +34,18 @@ my_agent/
 └─ github-publish/       업로드 도구(저장소에 올리지 않음)
 ```
 
-## 실행 방법
-로컬에서는 `python tools/local_server.py`를 실행한 뒤 `http://localhost:8000/summary.html` 또는 `http://localhost:8000/ask.html`을 열어요. 현황판은 `http://localhost:8000/index.html`에서 볼 수 있어요.
-
-Vercel에는 정적 화면과 `api/ask.py` 함수만 배포해요. 자동 수집 스케줄러는 Vercel 서버리스에서 계속 돌지 않으므로 후순위로 미뤘어요. `ann-my-agent`에는 `public/` 정적 파일과 `UPSTAGE_API_KEY`를 포함해 배포했고, `/`·`/ask.html`·`/talk/...`와 API를 확인했어요. 이후 화면 수정 시 `public/`에도 반영해야 해요.
-
-## Vercel 배포
-1. `npx vercel login`으로 로그인한 뒤, Vercel에 `UPSTAGE_API_KEY` 환경 변수를 추가해요.
-2. 이 폴더를 프로젝트로 연결하거나 `npx vercel deploy --prod`를 실행해요.
-3. 배포된 주소에서 `ask.html`과 `summary.html`을 열어요.
-
-익명 임시 배포는 정적 파일과 환경 변수를 포함하지 못해서, 로그인 후 배포하는 게 좋아요.
-
 ## 요약 요청
-- `summary.html`에서 날짜를 고르고 ‘요약 받기’를 누르면, 해당 날짜의 `data/posts.json` 게시물을 Solar Mini 4.5(`solar-mini-4-5`)로 요약해요.
-- API 키는 서버에서만 읽고 응답이나 브라우저에 내보내지 않아요.
-- 로컬 수집은 08:00 KST부터 3시간 간격으로 시도하고, `data/collect_state.json`에 마지막 시도·성공 시각을 남겨요. Vercel 배포에는 포함하지 않아요.
+- `summary.html`에서 날짜를 고르고 ‘요약 받기’를 누르면, 해당 날짜의 `data/posts.json` 게시물을 Solar Mini 4.5(`solar-mini-4-5`)로 요약
+- 로컬 수집은 08:00 KST부터 3시간 간격으로 시도하고, `data/collect_state.json`에 마지막 시도·성공 시각을 남겨요. Vercel 배포에는 포함 X
 
 ## 질문·답변
-- `ask.html`(ChatGPT 스타일 채팅)에서 질문을 넣으면 Solar Mini 4.5가 질문을 해석하고, `data/posts.json`에서 맞는 게시물을 골라 근거 링크와 함께 답해요.
-- 근거가 없으면 “제공된 데이터에서 확인되지 않아요”라고 답해요.
-- 배포에서는 `data/posts.json`이 포함되며, 새 수집 파일을 반영하려면 재배포해요.
+- `ask.html`에서 질문을 넣으면 Solar Mini 4.5가 질문을 해석하고, `data/posts.json`에서 맞는 게시물을 골라 근거 링크와 함께 답한다.
+- 근거가 없으면 “제공된 데이터에서 확인되지 않아요”라고 답한다.
 
-## 발표 자료
-- `talk/intro.html`: 1분 과제 소개(문제→해결→범위, 발표 구성).
-- `talk/roadmap.html`: 1분 검증 결과와 로드맵(지표, 남은 일, Day 4~6).
-- 3분 앱 시연: 새 입력 1건을 넣고 결과 화면이 나오는 것을 보여줘요.
-
-## 참고
-- 대상 범위는 choi.openai 1곳의 'AI' 관련 새 글이고, 키워드는 추후 확장해요.
-- 수집은 매일 08:00 KST부터 3시간 간격(08·11·14·17·20·23시)에 시도하고, 최근 30일 이내 게시물을 대상으로 해요. 처리 시간은 10분 이내(목표 5분)를 목표로 하고, 갱신은 하루 3회예요.
+## 한계점
+- 대상 범위는 choi.openai 1곳의 'AI' 관련 새 글이고, 키워드는 추후 확장.
+- 자동 수집을 하기 위해서 수집 대상 계정 소유자의 동의가 있어야 함.
+- 청킹 후 적재해두지 않아 LLM의 의존도가 높음.
 - 성공 기준은 처리 시간 5분 이내, 누락 점검 체크리스트 3항목, 근거 링크 1개 이상이에요. 현재 값은 처리 시간 00:03(시연), 체크리스트 3/3, 근거 링크 실제 3건이고, 점수는 아직 산정하지 않았어요.
 - 자동 수집은 후순위로 미뤘고, Vercel 배포에는 스케줄러를 포함하지 않아요. Vercel에서는 `/api/ask`·`/api/summarize`와 정적 화면이 배포/검증됐어요.
 - 공유 범위는 본인만 비공개예요.
