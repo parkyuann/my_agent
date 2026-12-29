@@ -17,19 +17,16 @@ my_agent/
 ├─ index.html            Threads AI 현황판(한 줄 요약, 지금과 목표, 로드맵, 막힌 점, 결과물 링크)
 ├─ topic.html            과제 요구사항 요약(사용자·목적·입력·출력·제약조건·성공 기준·제외 범위)
 ├─ app/index.html        카드 뉴스 결과 화면(수집 현황, 카드 여러 장, 체크리스트, 처리 기록)
-├─ summary.html          오늘·어제 요약 요청 화면(채팅형)
+├─ summary.html          날짜별 요약 요청 화면(채팅형)
 ├─ ask.html              질문·답변 화면(ChatGPT 스타일 채팅, 근거 링크 포함)
 ├─ talk/intro.html        1분 과제 소개 발표 화면
 ├─ talk/roadmap.html      1분 검증 결과·로드맵 발표 화면
 ├─ api/ask.py            질문 해석·근거 매칭 Vercel 서버리스 함수
 ├─ tools/local_server.py       로컬 요약 API·수집 스케줄러·정적 파일 서버
 ├─ data/posts.json       수집된 글의 원문·시각·링크·요약·포인트·태그·근거·한계
-├─ game/                 카드 짝 맞추기 게임(16장, 4×4/8×8, 시간·시도·점수)
 ├─ sample/               입력 예시(가상 자료)
 ├─ work/                 수집·정리 기록과 작업 목록
 ├─ 데이터 수집,정리/      수집·정리 스킬
-├─ draft.md, agents-*.md, 데이터 관리 에이전트.md  요구사항 초안과 역할별 계획·메모
-├─ *.zip                 index.html 사본
 ├─ .env.example          Threads API 설정 예시
 └─ github-publish/       업로드 도구(저장소에 올리지 않음)
 ```

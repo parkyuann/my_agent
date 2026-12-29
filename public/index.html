@@ -347,10 +347,10 @@
     <canvas id="sparkles" aria-hidden="true"></canvas>
     <p class="eyebrow">문서 담당 · 이번 주 현황</p>
     <h1>Threads AI 정보 수집과 정리</h1>
-    <p class="subtitle">과제의 한 줄 요약, 지금과 목표, 남은 일정, 막힌 점, 결과물 링크를 순서대로 모았어요. 사용자가 말한 날짜의 게시물은 Solar Mini 4.5 API로 요약해 전달해요. 질문·답변 화면은 ChatGPT 스타일로 구현했고, Vercel 배포/검색을 완료했어요. 2026-12-27 수집 3건은 공개 게시물 페이지에서 확인한 수동 수집이고, API 연결 전이라 자동 갱신은 아직이에요. 값은 data/posts.json과 app/index.html의 실제 표를 기준으로 했어요.</p>
+    <p class="subtitle">Threads의 AI 관련 정보를 수집하고 Solar mini 4.5 API를 활용해 해당 정보를 요약해 사용자에게 전달</p>
     <p class="header-actions">
-      <a class="header-button" href="summary.html">오늘·어제 요약 요청 →</a>
-      <a class="header-button header-button-ghost" href="ask.html">질문에 답 듣기 →</a>
+      <a class="header-button" href="summary.html">날짜별 요약 →</a>
+      <a class="header-button header-button-ghost" href="ask.html">대화하기 →</a>
     </p>
   </header>
 
@@ -465,9 +465,9 @@
         <div>
           <h3>막힌 것</h3>
           <ul>
-            <li>Threads API 자격 증명과 Advanced Access 승인이 없어 자동 수집이 안 돼요. 지금은 공개 게시물 페이지와 검색으로 수동 확인해요.</li>
-            <li>처리 시간은 시연으로만 기록됐고, 실제 수집 소요 시간은 아직 재지 않았어요.</li>
-            <li>점수는 아직 산정하지 않았어요.</li>
+            <li>공식 API로 특정 사용자의 게시물을 자동 수집하려면 그 사용자의 OAuth 동의와 앱 권한이 필요해서 별도 승인 없이는 자동 수집이 어려워요</li>
+            <li>청킹 없이 원문 그대로 쌓아 두고 질문 시 관련 부분만 골라 넣지 않아 해석에 필요한 원문량이 많아지고 LLM 비용이 커져요</li>
+            <li>검색 품질을 평가하는 지표를 도입하지 않아 성능에 대한 정량적 평가가 불가능해요</li>
           </ul>
         </div>
         <div>
@@ -490,7 +490,7 @@
         </li>
         <li>
           <a href="summary.html">summary.html</a>
-          <span class="file-note">오늘·어제 요약 요청 화면(채팅형)</span>
+          <span class="file-note">날짜별 요약 화면(채팅형)</span>
         </li>
         <li>
           <a href="talk/intro.html">talk/intro.html</a>

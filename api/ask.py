@@ -4,7 +4,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler
 
 KST = timezone(timedelta(hours=9))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -218,82 +217,88 @@ def summarize_date(date_text):
     }
 
 
-class handler(BaseHTTPRequestHandler):
-    def send_json(self, status, payload):
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+def _json_response(start_response, status, payload):
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    start_response(
+        f"{status} OK",
+        [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+        ],
+    )
+    return [body]
 
-    def do_POST(self):
-        path = self.path.split("?")[0]
-        if path == "/api/summarize":
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0:
-                self.send_json(400, {"ok": False, "error": "JSON 본문이 필요해요."})
-                return
-            try:
-                payload = json.loads(self.rfile.read(length).decode("utf-8"))
-            except ValueError:
-                self.send_json(400, {"ok": False, "error": "JSON 형식이 아니에요."})
-                return
-            ok, result = summarize_date(str(payload.get("date", "")))
-            self.send_json(200 if ok else 400, result)
-            return
-        if path != "/api/ask":
-            self.send_json(404, {"ok": False, "error": "찾을 수 없어요."})
-            return
-        length = int(self.headers.get("Content-Length", "0"))
-        if length <= 0:
-            self.send_json(400, {"ok": False, "error": "JSON 본문이 필요해요."})
-            return
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except ValueError:
-            self.send_json(400, {"ok": False, "error": "JSON 형식이 아니에요."})
-            return
-        question = str(payload.get("question") or payload.get("q") or "").strip()
-        if not question:
-            self.send_json(400, {"ok": False, "error": "질문을 입력해줘."})
-            return
-        if len(question) > 1000:
-            self.send_json(400, {"ok": False, "error": "질문은 1000자 이내로 보내줘."})
-            return
-        try:
-            result = answer_question(question)
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", errors="replace")[:300]
-            self.send_json(502, {"ok": False, "error": f"요약 API가 오류를 냈어요(HTTP {error.code}). 상세: {detail}"})
-            return
-        except Exception as error:
-            self.send_json(500, {"ok": False, "error": f"질문 처리를 못 했어요: {error}"})
-            return
-        self.send_json(200, result)
 
-    def do_GET(self):
-        path = self.path.split("?")[0]
-        if path == "/api/ask":
-            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+def _read_json(environ):
+    try:
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        length = 0
+    if length <= 0:
+        return "empty", None
+    raw = environ["wsgi.input"].read(length)
+    try:
+        return "ok", json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return "invalid", None
+
+
+def _query(environ):
+    return urllib.parse.parse_qs(environ.get("QUERY_STRING") or "")
+
+
+def _answer(method, path, query, environ):
+    if path == "/api/ask":
+        if method == "GET":
             question = (query.get("question") or query.get("q") or [""])[0].strip()
             if not question:
-                self.send_json(200, {"ok": True, "service": "Threads Q&A", "model": MODEL_ID})
-                return
-            if len(question) > 1000:
-                self.send_json(400, {"ok": False, "error": "질문은 1000자 이내로 보내줘."})
-                return
-            try:
-                result = answer_question(question)
-            except Exception as error:
-                self.send_json(500, {"ok": False, "error": f"질문 처리를 못 했어요: {error}"})
-                return
-            self.send_json(200, result)
-            return
-        if path == "/api/summarize":
-            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                return 200, {"ok": True, "service": "Threads Q&A", "model": MODEL_ID}
+        else:
+            state, payload = _read_json(environ)
+            if state == "empty":
+                return 400, {"ok": False, "error": "JSON 본문이 필요해요."}
+            if state == "invalid":
+                return 400, {"ok": False, "error": "JSON 형식이 아니에요."}
+            question = str(payload.get("question") or payload.get("q") or "").strip()
+            if not question:
+                return 400, {"ok": False, "error": "질문을 입력해줘."}
+        if len(question) > 1000:
+            return 400, {"ok": False, "error": "질문은 1000자 이내로 보내줘."}
+        try:
+            return 200, answer_question(question)
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode("utf-8", errors="replace")[:300]
+            if method == "POST":
+                return 502, {"ok": False, "error": f"요약 API가 오류를 냈어요(HTTP {error.code}). 상세: {detail}"}
+            return 500, {"ok": False, "error": f"질문 처리를 못 했어요: {error}"}
+        except Exception as error:
+            return 500, {"ok": False, "error": f"질문 처리를 못 했어요: {error}"}
+
+    if path == "/api/summarize":
+        if method == "GET":
             date_text = (query.get("date") or [""])[0]
-            ok, payload = summarize_date(date_text)
-            self.send_json(200 if ok else 400, payload)
-            return
-        self.send_json(404, {"ok": False, "error": "찾을 수 없어요."})
+        else:
+            state, payload = _read_json(environ)
+            if state == "empty":
+                return 400, {"ok": False, "error": "JSON 본문이 필요해요."}
+            if state == "invalid":
+                return 400, {"ok": False, "error": "JSON 형식이 아니에요."}
+            date_text = str(payload.get("date") or "")
+        ok, result = summarize_date(date_text)
+        return (200 if ok else 400), result
+
+    return 404, {"ok": False, "error": "찾을 수 없어요."}
+
+
+def handler(environ, start_response):
+    method = environ.get("REQUEST_METHOD", "GET").upper()
+    path = environ.get("PATH_INFO") or "/"
+    status, payload = _answer(method, path, _query(environ), environ)
+    return _json_response(start_response, status, payload)
+
+
+if __name__ == "__main__":
+    from wsgiref.simple_server import make_server
+
+    print("http://127.0.0.1:8000")
+    make_server("127.0.0.1", 8000, handler).serve_forever()

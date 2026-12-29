@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, time as dt_time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
@@ -217,19 +217,28 @@ def summarize_date(date_text):
     return True, result, result
 
 
-def collect_once():
+def collect_once(since=None, until=None):
     state = load_state()
     now = kst_now()
-    last = state.get("last_collected_at")
-    if last:
-        try:
-            since = datetime.fromisoformat(last).astimezone(KST)
-        except ValueError:
+    if since is None:
+        last = state.get("last_collected_at")
+        if last:
+            try:
+                since = datetime.fromisoformat(last).astimezone(KST)
+            except ValueError:
+                since = now - timedelta(hours=3)
+        else:
             since = now - timedelta(hours=3)
     else:
-        since = now - timedelta(hours=3)
+        since = since.astimezone(KST)
+    if until is None:
+        until = now
+    else:
+        until = until.astimezone(KST)
     since = max(since, now - timedelta(days=30))
-    until = now
+    until = min(until, now)
+    if until <= since:
+        return False, "수집할 구간이 지났거나 너무 짧아요."
 
     base = ENV.get("THREADS_BASE_URL", "https://graph.threads.net").rstrip("/")
     version = ENV.get("THREADS_API_VERSION", "v1.0")
@@ -322,6 +331,17 @@ def collect_once():
     return True, f"새 글 {added}건을 추가했어요. 이번 조회 {len(items)}건."
 
 
+def collect_range(start_text, end_text):
+    try:
+        start_date = datetime.fromisoformat(start_text).date()
+        end_date = datetime.fromisoformat(end_text).date()
+    except ValueError:
+        return False, "날짜는 YYYY-MM-DD 형식으로 보내줘."
+    start = datetime.combine(start_date, dt_time.min, tzinfo=KST)
+    end = datetime.combine(end_date, dt_time.max, tzinfo=KST)
+    return collect_once(start, end)
+
+
 def next_collection_run(now=None):
     now = now or kst_now()
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -407,6 +427,13 @@ class LocalHandler(SimpleHTTPRequestHandler):
             date_text = (query.get("date") or [""])[0]
             ok, payload, _ = summarize_date(date_text)
             self.end_json(200 if ok else 400, payload)
+            return
+        if path == "/api/collect-range":
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            start_text = (query.get("since") or [""])[0]
+            end_text = (query.get("until") or [""])[0]
+            ok, message = collect_range(start_text, end_text)
+            self.end_json(200 if ok else 400, {"ok": ok, "message": message})
             return
         super().do_GET()
 

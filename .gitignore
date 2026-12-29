@@ -1,5 +1,6 @@
 github-publish/
 .env
+.venv/
 *.mp4
 *.mov
 .DS_Store
